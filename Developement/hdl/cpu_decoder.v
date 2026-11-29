@@ -6,6 +6,7 @@ module cpu_decoder (
     output reg        Ltype,
     output reg        Btype,
 	 output reg			 Jtype,
+	 output reg			 JALtype,
 	 output reg			 Ctype,
 	 output reg			 CItype
 );
@@ -21,6 +22,7 @@ always @(*) begin
     Ltype  = 1'b0;
     Btype  = 1'b0;
 	 Jtype  = 1'b0;
+	 JALtype = 1'b0;
 	 Ctype  = 1'b0;
 	 CItype = 1'b0;
 
@@ -80,8 +82,14 @@ always @(*) begin
 				// =========================================
             // J-Type: Jump instructions
             // =========================================
-            SCOND, JCOND, JAL, RETX, EXCP:
+            SCOND, JCOND, RETX, EXCP:
                 Jtype = 1'b1;
+					 
+				// =========================================
+            // JAL-Type: Jump and Link instruction
+            // =========================================
+            JAL:
+                JALtype = 1'b1;
 
             // =========================================
             // Other system instructions
@@ -99,6 +107,7 @@ always @(*) begin
                 Ltype  = 1'b0;
                 Btype  = 1'b0;
                 Jtype  = 1'b0;
+					 JALtype = 1'b0;
 					 Ctype  = 1'b0;
 					 CItype = 1'b0;
 

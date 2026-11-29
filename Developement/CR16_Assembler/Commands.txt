@@ -1,0 +1,6 @@
+Using the default file
+	python assembler.py
+
+
+Using a custom file:
+	python assembler.py my_custom_code.asm

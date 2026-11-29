@@ -13,9 +13,9 @@ module cpu_questaDebugger_tb;
     // ============================================================
 
     cpu #(
-        .ADDR_WIDTH(10),
+        .ADDR_WIDTH(16),
         .DATA_WIDTH(16),
-        .MEM_FILE("../../../src/Comprehensive_Type_Instructions.mem")
+        .MEM_FILE("../../../CR16_Assembler/program.mem")
     ) uut (
         .clk(clk),
         .reset(reset)
@@ -27,7 +27,7 @@ module cpu_questaDebugger_tb;
 
     initial clk = 1'b0;
     always #5 clk = ~clk;
-	 
+
     // ============================================================
     // Reset and Simulation Control
     // ============================================================

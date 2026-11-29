@@ -17,7 +17,7 @@ module cpu_fsm (
     // Register file and datapath control
     output reg  [15:0] RegisterEnables,              		// One-hot register write enables
     output reg         ImmediateMutiplexorControl,   		// Selects immediate or register operand
-    output reg         ALUMultiplexorControl,        		// Selects the appropriate ALU result/data source
+    output reg  [1:0]  ALUMultiplexorControl,        		// Selects the appropriate ALU result/data source
 	 output reg			  FlagsRegisterEnable,					// Enables FlagRegister updates.
 
     // Memory control
@@ -43,6 +43,7 @@ module cpu_fsm (
     wire LoadInstruction;
     wire BranchInstruction;
 	 wire JumpInstruction;
+	 wire JumpAndLinkInstruction;
 	 wire CompareInstruction;
 	 wire CompareImmediateInstruction;
 
@@ -71,6 +72,7 @@ module cpu_fsm (
         .Ltype  (LoadInstruction),
         .Btype  (BranchInstruction),
 		  .Jtype	 (JumpInstruction),
+		  .JALtype(JumpAndLinkInstruction),
 		  .Ctype	 (CompareInstruction),
 		  .CItype (CompareImmediateInstruction)
     );
@@ -91,6 +93,9 @@ module cpu_fsm (
     localparam LOAD_2  = 4'd8;  // Write loaded data into a register
     localparam BRANCH  = 4'd9;  // Evaluate and execute a branch
 	 localparam JUMP	  = 4'd10;  // Execute Jump instruction
+	 localparam JAL_1	  = 4'd11;  // Execute JAL_1 instruction
+	 localparam JAL_2	  = 4'd12;  // Execute JAL_2 instruction
+	 
 
     // ------------------------------------------------------------
     // Branch-condition evaluation
@@ -180,6 +185,8 @@ module cpu_fsm (
                     NextState = BRANCH;
 				    else if (JumpInstruction)
 						  NextState = JUMP;
+				    else if (JumpAndLinkInstruction)
+						  NextState = JAL_1;
                 else
                     NextState = FETCH;  // Unsupported instruction
             end
@@ -228,6 +235,16 @@ module cpu_fsm (
 				JUMP: begin
 					 NextState = FETCH;
 				end
+				
+				// Jump and Link completes first stage and goes to second stage.
+				JAL_1: begin
+					 NextState = JAL_2;
+				end
+				
+				// Jump and Link execution completes and returns to instruction fetch.
+				JAL_2: begin
+					 NextState = FETCH;
+				end
 
             // Recover from an invalid state.
             default: begin
@@ -252,7 +269,7 @@ module cpu_fsm (
         RegisterEnables                      	= 16'b0;
         ImmediateMutiplexorControl           	= 1'b0;
         BramWriteEnable                      	= 1'b0;
-        ALUMultiplexorControl                	= 1'b0;
+        ALUMultiplexorControl                	= 2'd0;
         LoadStoreMultiplexorControl          	= 1'b0;
 		  FlagsRegisterEnable	= 1'b0;
 
@@ -397,7 +414,7 @@ module cpu_fsm (
             // ----------------------------------------------------
             LOAD_2: begin
                 // Select the memory-read data path for the load write-back.
-                ALUMultiplexorControl = 1'b1;
+                ALUMultiplexorControl = 2'd1;
 
                 // Select the previously saved instruction rather than
                 // interpreting the loaded data as an instruction.
@@ -419,7 +436,7 @@ module cpu_fsm (
             end
 				
 				// ----------------------------------------------------
-            // JUMP: conditionally jump the PC
+            // JUMP: conditionally jump the PC.
             // ----------------------------------------------------
             JUMP: begin
                 // Jump to the PC only if the decoded condition is satisfied.
@@ -430,7 +447,40 @@ module cpu_fsm (
 					 BMultiplexorControl = Instruction[3:0];
 					 
             end
+				
+				
+				// ----------------------------------------------------
+            // JAL_1: Copy PC value into destination register.
+            // ----------------------------------------------------
+            JAL_1: begin				
+					 // Activate MUX which connects the PC + 1 to the ALUBus on the next clock.
+					 ALUMultiplexorControl = 2'd2;
+					 
+					 // Enable the destination register.
+                RegisterEnables = 16'b1 << Instruction[11:8];
+					 
+					 // Control whether memory data or the saved instruction
+                // is presented to the instruction-decoding logic.
+                InstructionRegisterEnable = 1'b1;
+					 InstructionRegisterMultiplexorControl = 1'b1;
+				end
 
+				// ----------------------------------------------------
+            // JAL_2: Jump the PC
+            // ----------------------------------------------------
+            JAL_2: begin
+				    // Jump to the PCTarget in BMultiplexorControl
+                PCEnable = 1'b1;
+				
+				    // Select the previously saved instruction rather than
+                // interpreting the newly loaded data as an instruction.
+                InstructionRegisterMultiplexorControl = 1'b1;
+					 
+					 // Select the jump-displacement path in the PC logic.
+                PCTargetMultiplexorControl = 1'b1;
+					 BMultiplexorControl = Instruction[3:0];
+				end
+				
             // ----------------------------------------------------
             // Invalid state
             // ----------------------------------------------------

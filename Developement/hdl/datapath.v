@@ -5,7 +5,8 @@ module datapath(
     input  wire [15:0] RegisterEnables,
     input  wire        ImmediateMutiplexorControl,
 	 input  wire		  FlagsRegisterEnable,
-	 input  wire		  ALUMultiplexorControl,
+	 input  wire [1:0]  ALUMultiplexorControl,
+	 input  wire [15:0] PCOut,
 	 input  wire [15:0] BramReadValue,
 
     input  wire [7:0] Immediate,
@@ -62,8 +63,10 @@ module datapath(
     // ============================================================
 
 	 wire [15:0] ALUBus; 
-	 assign ALUBus = ALUMultiplexorControl ? BramReadValue : ALUResult;
-	 
+	 assign ALUBus = (ALUMultiplexorControl == 2'd0) ? ALUResult:(ALUMultiplexorControl == 2'd1) ? BramReadValue : (ALUMultiplexorControl == 2'd2) ? (PCOut + 16'd1) : ALUResult;    // 3 = N/A	
+	
+
+	
     regfile_2D_memory regfile (
         .ALUBus(ALUBus),
 

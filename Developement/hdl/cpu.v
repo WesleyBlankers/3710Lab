@@ -46,8 +46,8 @@ module cpu #(
     wire InstructionRegisterEnable;
 	 wire InstructionRegisterMultiplexorControl;
 
+    wire [1:0] ALUMultiplexorControl;
     wire ImmediateMutiplexorControl;
-    wire ALUMultiplexorControl;
     wire LoadStoreMultiplexorControl;
     wire BramWriteEnable;
 
@@ -84,6 +84,7 @@ module cpu #(
         .RegisterEnables(RegisterEnables),
         .ImmediateMutiplexorControl(ImmediateMutiplexorControl),
         .ALUMultiplexorControl(ALUMultiplexorControl),
+		  .PCOut(PCOut),
         .BramReadValue(BramReadValue),
         .Immediate(Immediate),
         .Opcode(Opcode),
