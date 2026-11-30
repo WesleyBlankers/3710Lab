@@ -1,0 +1,34 @@
+{
+  "color_format": "rgb565",
+  "words_per_palette_entry": 1,
+  "palette_entries": 8,
+  "palette_words": 8,
+  "transparent_index": 0,
+  "indices_per_word": 2,
+  "first_pixel_in": "hi",
+  "bin_endian": "little",
+  "rms_color_error": 0.0,
+  "glyphs": [
+    {
+      "name": "TestPlayer31x31",
+      "width": 33,
+      "height": 33,
+      "word_offset": 0,
+      "word_count": 545
+    },
+    {
+      "name": "TestPlayer51x51",
+      "width": 51,
+      "height": 51,
+      "word_offset": 545,
+      "word_count": 1301
+    },
+    {
+      "name": "TestPlayer71x71",
+      "width": 71,
+      "height": 71,
+      "word_offset": 1846,
+      "word_count": 2521
+    }
+  ]
+}
