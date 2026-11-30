@@ -6,8 +6,8 @@ Takes N PNGs, builds ONE shared palette (<= 255 opaque colors + a reserved
 transparent index 0), maps every image onto it, then writes:
 
   palette.<ext>      color LUT words (only the entries actually needed)
-  <glyph>.<ext>      packed 8-bit color indices, one file per input image
-  atlas.<ext>        every glyph concatenated (offsets are in manifest.json)
+  <glyph>.mem        glyph header + packed 8-bit color indices, one per image
+  atlas.mem          every glyph record concatenated (offsets are in manifest.json)
   manifest.json      sizes / word offsets / palette info
   preview/<glyph>.png  what the quantized glyphs look like
 
@@ -153,7 +153,7 @@ def c_array(name, words):
     return "\n".join(lines) + "\n"
 
 
-def emit(out_dir, stem, words, formats, endian):
+def emit(out_dir, stem, words, formats, endian, color_format):
     words = [int(w) for w in words]
     for f in formats:
         if f == "bin":
@@ -161,6 +161,19 @@ def emit(out_dir, stem, words, formats, endian):
             (out_dir / f"{stem}.bin").write_bytes(np.array(words, dtype=dt).tobytes())
         elif f == "hex":  # one word per line: Verilog $readmemh, Logisim, etc.
             (out_dir / f"{stem}.hex").write_text("".join(f"{w:04X}\n" for w in words))
+        elif f == "memb":
+            lines = []
+            ch_bits = COLOR_FORMATS[color_format]
+            for w in words:
+                if stem == "palette" and sum(ch_bits) <= 16:
+                    bstr = f"{w:016b}"
+                    r, g, b = ch_bits
+                    lines.append(f"{bstr[:r]}_{bstr[r:r+g]}_{bstr[r+g:r+g+b]}\n")
+                else:
+                    bstr = f"{w:016b}"
+                    lines.append(f"{bstr[:8]}_{bstr[8:]}\n")
+
+            (out_dir / f"{stem}.mem").write_text("".join(lines))
         elif f == "c":
             (out_dir / f"{stem}.h").write_text("#include <stdint.h>\n\n" + c_array(stem, words))
 
@@ -182,8 +195,8 @@ def main():
     ap.add_argument("-o", "--out-dir", default="out")
     ap.add_argument("--color-format", choices=COLOR_FORMATS, default="rgb565",
                     help="how palette colors are stored in memory (default rgb565)")
-    ap.add_argument("--format", default="hex",
-                    help="output format(s), comma separated: hex,bin,c (default hex)")
+    ap.add_argument("--format", default="memb",
+                    help="output format(s), comma separated: memb,hex,bin,c (default memb; memb is Verilog $readmemb)")
     ap.add_argument("--pack", type=int, choices=(1, 2), default=2,
                     help="indices per 16-bit word (default 2)")
     ap.add_argument("--pixel-order", choices=("hi", "lo"), default="hi",
@@ -207,7 +220,7 @@ def main():
     if not 1 <= max_colors <= 256 - offset:
         sys.exit(f"--max-colors must be 1..{256 - offset}")
     formats = [f.strip() for f in args.format.split(",") if f.strip()]
-    bad = [f for f in formats if f not in ("hex", "bin", "c")]
+    bad = [f for f in formats if f not in ("memb", "hex", "bin", "c")]
     if bad:
         sys.exit(f"unknown format(s): {bad}")
 
@@ -220,6 +233,8 @@ def main():
     imgs = []
     for f in files:
         arr = np.asarray(Image.open(f).convert("RGBA"))
+        if arr.shape[0] != arr.shape[1]:
+            sys.exit(f"glyph '{f}' must be square; got {arr.shape[1]}x{arr.shape[0]}")
         opaque = (arr[..., 3] >= args.alpha_threshold) if reserve else np.ones(arr.shape[:2], bool)
         _, rgb8 = snap(arr[..., :3], bits)
         imgs.append((f.stem, rgb8, opaque))
@@ -259,17 +274,25 @@ def main():
     out_dir = Path(args.out_dir)
     (out_dir / "preview").mkdir(parents=True, exist_ok=True)
     manifest_glyphs, atlas, pos = [], [], 0
-    for name, rgb8, opaque in imgs:
+    for glyph_number, (name, rgb8, opaque) in enumerate(imgs):
         n = int(opaque.sum())
         idx = np.zeros(opaque.shape, np.uint8)
         idx[opaque] = lut[inverse[pos:pos + n]].astype(np.uint8)
         pos += n
 
-        words = pack_indices(idx.ravel(), args.pack, args.pixel_order == "hi")
-        emit(out_dir, name, words, formats, args.endian)
+        pixel_words = pack_indices(idx.ravel(), args.pack, args.pixel_order == "hi")
+
+        # Each glyph record starts with two 16-bit header words:
+        # [glyph number][square side length], followed by packed pixel indices.
+        header = np.array([glyph_number, idx.shape[0]], dtype=np.uint16)
+        words = np.concatenate((header, pixel_words)).astype(np.uint16)
+        emit(out_dir, name, words, formats, args.endian, args.color_format)
         manifest_glyphs.append({
-            "name": name, "width": int(idx.shape[1]), "height": int(idx.shape[0]),
-            "word_offset": sum(len(a) for a in atlas), "word_count": int(len(words)),
+            "name": name, "glyph_number": glyph_number,
+            "width": int(idx.shape[1]), "height": int(idx.shape[0]),
+            "word_offset": sum(len(a) for a in atlas),
+            "header_words": 2, "pixel_word_count": int(len(pixel_words)),
+            "word_count": int(len(words)),
         })
         atlas.append(words)
 
@@ -280,14 +303,15 @@ def main():
             Image.fromarray(rgba, "RGBA").save(out_dir / "preview" / f"{name}.png")
 
     atlas_words = np.concatenate(atlas) if atlas else np.zeros(0, np.uint16)
-    emit(out_dir, "atlas", atlas_words, formats, args.endian)
+    emit(out_dir, "atlas", atlas_words, formats, args.endian, args.color_format)
 
     # ---- palette words ----------------------------------------------------
     pal_words = []
     for rgb in full_pal:
         code, _ = snap(rgb, bits)
         pal_words.extend(color_words(code, bits))
-    emit(out_dir, "palette", pal_words, formats, args.endian)
+
+    emit(out_dir, "palette", pal_words, formats, args.endian, args.color_format)
 
     manifest = {
         "color_format": args.color_format,
@@ -295,6 +319,8 @@ def main():
         "palette_entries": n_entries,
         "palette_words": len(pal_words),
         "transparent_index": 0 if reserve else None,
+        "glyph_header": ["glyph_number", "square_size"],
+        "glyph_header_words": 2,
         "indices_per_word": args.pack,
         "first_pixel_in": args.pixel_order if args.pack == 2 else None,
         "bin_endian": args.endian,
@@ -306,7 +332,7 @@ def main():
     print(f"{len(files)} image(s) -> {n_entries} palette entries "
           f"({'lossless' if rms == 0 else f'RMS error {rms:.2f}/255'})")
     print(f"palette: {len(pal_words)} words ({args.color_format})")
-    print(f"glyph data: {len(atlas_words)} words total")
+    print(f"glyph data: {len(atlas_words)} words total (including 2-word headers)")
     print(f"written to {out_dir}/")
 
 

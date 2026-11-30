@@ -4,6 +4,11 @@
   "palette_entries": 8,
   "palette_words": 8,
   "transparent_index": 0,
+  "glyph_header": [
+    "glyph_number",
+    "square_size"
+  ],
+  "glyph_header_words": 2,
   "indices_per_word": 2,
   "first_pixel_in": "hi",
   "bin_endian": "little",
@@ -11,24 +16,33 @@
   "glyphs": [
     {
       "name": "TestPlayer31x31",
+      "glyph_number": 0,
       "width": 33,
       "height": 33,
       "word_offset": 0,
-      "word_count": 545
+      "header_words": 2,
+      "pixel_word_count": 545,
+      "word_count": 547
     },
     {
       "name": "TestPlayer51x51",
+      "glyph_number": 1,
       "width": 51,
       "height": 51,
-      "word_offset": 545,
-      "word_count": 1301
+      "word_offset": 547,
+      "header_words": 2,
+      "pixel_word_count": 1301,
+      "word_count": 1303
     },
     {
       "name": "TestPlayer71x71",
+      "glyph_number": 2,
       "width": 71,
       "height": 71,
-      "word_offset": 1846,
-      "word_count": 2521
+      "word_offset": 1850,
+      "header_words": 2,
+      "pixel_word_count": 2521,
+      "word_count": 2523
     }
   ]
 }
