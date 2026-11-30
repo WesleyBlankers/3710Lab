@@ -1,1 +1,1 @@
-python glyphpack.py glyphs/*.png -o out --format memb --color-format rgb565 --pack 2 --pixel-order hi
+python glyphpack.py "glyphs/*.png" -o out --format memb,c
