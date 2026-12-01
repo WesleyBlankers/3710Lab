@@ -38,7 +38,7 @@ wire [7:0] b;
 // ---------------------------------------------------------
 // Clock Divider
 // Divides the input clock to generate the pixel clock
-// used by the VGA controller and graphics modules.
+// used by the VGA controller and graphics modules. 25MHz.
 // ---------------------------------------------------------
 
 clk_divider clk_div
