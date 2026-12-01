@@ -8,7 +8,8 @@ module cpu_decoder (
 	 output reg			 Jtype,
 	 output reg			 JALtype,
 	 output reg			 Ctype,
-	 output reg			 CItype
+	 output reg			 CItype,
+	 output reg			 Ftype
 );
 
 `include "params.sv"
@@ -25,6 +26,7 @@ always @(*) begin
 	 JALtype = 1'b0;
 	 Ctype  = 1'b0;
 	 CItype = 1'b0;
+	 Ftype = 1'b0;
 
 
         casex (Opcode)
@@ -90,13 +92,19 @@ always @(*) begin
             // =========================================
             JAL:
                 JALtype = 1'b1;
+					 
+				// =========================================
+            // Wait Frame.
+            // =========================================
+				FRAME:
+					 Ftype = 1'b1;
 
             // =========================================
             // Other system instructions
             // =========================================
             TBIT, TBITI, DI, EI:
                 Rtype = 1'b1;
-
+					 
             // =========================================
             // Unrecognized opcode
             // =========================================
@@ -110,6 +118,7 @@ always @(*) begin
 					 JALtype = 1'b0;
 					 Ctype  = 1'b0;
 					 CItype = 1'b0;
+					 Ftype = 1'b0;
 
             end
 

@@ -46,6 +46,7 @@ module cpu_fsm (
 	 wire JumpAndLinkInstruction;
 	 wire CompareInstruction;
 	 wire CompareImmediateInstruction;
+	 wire FrameInstruction;
 
 	 // CurrentState stores the active state.
     // NextState is calculated by the combinational next-state logic.
@@ -62,6 +63,11 @@ module cpu_fsm (
 
     // Extract the low eight bits as the immediate/displacement.
     assign Immediate = Instruction[7:0];
+	 
+	 // Register for the FrameInstruction
+	 reg [19:0] FrameCounter;
+	 
+	 localparam [19:0] FRAME_CYCLES = 20'd833333;
 
     // Determine the instruction class from the opcode.
     cpu_decoder decoder (
@@ -74,7 +80,8 @@ module cpu_fsm (
 		  .Jtype	 (JumpInstruction),
 		  .JALtype(JumpAndLinkInstruction),
 		  .Ctype	 (CompareInstruction),
-		  .CItype (CompareImmediateInstruction)
+		  .CItype (CompareImmediateInstruction),
+		  .Ftype (FrameInstruction)
     );
 
     // ------------------------------------------------------------
@@ -95,6 +102,7 @@ module cpu_fsm (
 	 localparam JUMP	  = 4'd10;  // Execute Jump instruction
 	 localparam JAL_1	  = 4'd11;  // Execute JAL_1 instruction
 	 localparam JAL_2	  = 4'd12;  // Execute JAL_2 instruction
+	 localparam FRAME	  = 4'd13;
 	 
 
     // ------------------------------------------------------------
@@ -187,6 +195,8 @@ module cpu_fsm (
 						  NextState = JUMP;
 				    else if (JumpAndLinkInstruction)
 						  NextState = JAL_1;
+					 else if (FrameInstruction)
+						  NextState = FRAME;
                 else
                     NextState = FETCH;  // Unsupported instruction
             end
@@ -244,6 +254,14 @@ module cpu_fsm (
 				// Jump and Link execution completes and returns to instruction fetch.
 				JAL_2: begin
 					 NextState = FETCH;
+				end
+				
+				// Frame instruction waits for 1/60 of a second.
+				FRAME: begin
+					 if (FrameCounter >= FRAME_CYCLES - 1'b1)
+						  NextState = FETCH;
+					 else
+						  NextState = FRAME;
 				end
 
             // Recover from an invalid state.
@@ -489,5 +507,20 @@ module cpu_fsm (
             end
         endcase
     end
+	 
+    always @(posedge clk or posedge reset) begin
+		 if (reset) begin
+			  FrameCounter <= 20'd0;
+		 end
+		 else if (CurrentState == FRAME) begin
+			  if (FrameCounter == FRAME_CYCLES - 1'b1)
+					FrameCounter <= 20'd0;
+			  else
+					FrameCounter <= FrameCounter + 1'b1;
+		 end
+		 else begin
+			  FrameCounter <= 20'd0;
+    end
+end
 
 endmodule
