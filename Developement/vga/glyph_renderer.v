@@ -2,7 +2,7 @@ module glyph_renderer
 #( 	
 		//Fixed amount of glyphs that can be on screen at once. We can change amounts as we test.
 		parameter BULLET_COUNT = 10,
-		parameter ASTEROID_COUNT = 16
+		parameter ASTEROID_COUNT = 8
 )(
 
 		input wire vga_blank_n,
@@ -11,26 +11,23 @@ module glyph_renderer
 		
 		//Ship information
 		input wire ship_enable,
-		input wire [9:0] ship_right_x,
-		input wire [9:0] ship_left_x,
-		input wire [9:0] ship_top_y,
-		input wire [9:0] ship_bottom_y,
+		input wire [9:0] ship_glyph_size,
+		input wire [9:0] ship_x,
+		input wire [9:0] ship_y,
 		input wire [15:0] ship_mem_address,
 		
 		//Bullet information
 		input wire [BULLET_COUNT - 1:0] bullet_enable,
-		input wire [BULLET_COUNT * 10 - 1:0] bullet_left_x,
-		input wire [BULLET_COUNT * 10 - 1:0] bullet_right_x,
-		input wire [BULLET_COUNT * 10 - 1:0] bullet_top_y,
-		input wire [BULLET_COUNT * 10 - 1:0] bullet_bottom_y,
+		input wire [BULLET_COUNT * 10 - 1:0] bullet_glyph_size,
+		input wire [BULLET_COUNT * 10 - 1:0] bullet_x,
+		input wire [BULLET_COUNT * 10 - 1:0] bullet_y,
 		input wire [BULLET_COUNT * 16 - 1:0] bullet_mem_address,
 		
 		//Asteroid information
 		input wire [ASTEROID_COUNT - 1:0] asteroid_enable,
-		input wire [ASTEROID_COUNT * 10 - 1:0] asteroid_left_x,
-		input wire [ASTEROID_COUNT * 10 - 1:0] asteroid_right_x,
-		input wire [ASTEROID_COUNT * 10 - 1:0] asteroid_top_y,
-		input wire [ASTEROID_COUNT * 10 - 1:0] asteroid_bottom_y,
+		input wire [ASTEROID_COUNT * 10 - 1:0] asteroid_glyph_size,
+		input wire [ASTEROID_COUNT * 10 - 1:0] asteroid_x,
+		input wire [ASTEROID_COUNT * 10 - 1:0] asteroid_y,
 		input wire [ASTEROID_COUNT * 16 - 1:0] asteroid_mem_address,
 		
 		
@@ -43,43 +40,54 @@ module glyph_renderer
 		
 		//Convert vga counters to screen coordinates
 		assign x_pos = hcount - 10'd144; //hsync (96) + back porch (48) = 144
-		assign y_pos = vcount - 10'd35; //vsynch (2) + back porch (33) = 35
+		assign y_pos = vcount - 10'd35; //vsynch (2) + back porch (33) = 35	
 		
 		reg in_glyph;
-		reg [9:0] left_x, right_x, top_y, bottom_y;
+		
+		reg signed [11:0] center_x, center_y, glyph_size;
+		reg signed [11:0] left_x, top_y;
+		wire signed [11:0] screen_x, screen_y;
+		assign screen_x = $signed({2'b00, x_pos});
+		assign screen_y = $signed({2'b00, y_pos});
+		
 		reg [9:0] selected_x, selected_y, selected_width;
 		reg [15:0] selected_mem_address;
 		
 		integer i;
 		
 		always @(*)begin
-		in_glyph = 1'b0;
-		left_x = 10'd0;
-		right_x = 10'd0;
-		top_y = 10'd0;
-		bottom_y = 10'd0;
-		selected_x = 10'd0;
-		selected_y = 10'd0;
-		selected_width = 10'd0;
-		selected_mem_address = 16'd0;
+			in_glyph = 1'b0;
+			glyph_size = 12'd0;
+			center_x = 12'd0;
+			center_y = 12'd0;
+			top_y = 12'd0;
+			selected_x = 10'd0;
+			selected_y = 10'd0;
+			selected_width = 10'd0;
+			selected_mem_address = 16'd0;
+		
+		
+		
 		
 		//Check all astroids
 		for (i = 0; i < ASTEROID_COUNT; i = i + 1) begin
-				left_x = asteroid_left_x[i * 10 +: 10];
-				right_x = asteroid_right_x[i * 10 +: 10];
-				top_y = asteroid_top_y[i * 10 +: 10];
-				bottom_y = asteroid_bottom_y[i * 10 +: 10];
+				glyph_size = $signed({2'b00, asteroid_glyph_size[i * 10 +: 10]});
+				center_x = $signed({2'b00, asteroid_x[i * 10 +: 10]});
+				center_y = $signed({2'b00, asteroid_y[i * 10 +: 10]});
+				left_x = center_x - (glyph_size / 2);
+				top_y = center_y - (glyph_size / 2);
+				
 		
 				if (vga_blank_n && asteroid_enable[i] &&
-					(right_x > left_x) && (bottom_y > top_y) &&
-					(x_pos >= left_x) && (x_pos < right_x) &&
-					(y_pos >= top_y) && (y_pos < bottom_y)) begin
+					(glyph_size > 0) && (screen_x >= left_x) &&
+					(screen_x < left_x + glyph_size) && (screen_y >= top_y) &&
+					(screen_y < top_y + glyph_size)) begin
 					
 					in_glyph = 1'b1;
 					
-					selected_x = x_pos - left_x;
-					selected_y = y_pos - top_y;
-					selected_width = right_x - left_x;
+					selected_x = screen_x - left_x;
+					selected_y = screen_y - top_y;
+					selected_width = glyph_size;
 					selected_mem_address = asteroid_mem_address[i * 16 +:16];
 					
 					end
@@ -88,38 +96,44 @@ module glyph_renderer
 		
 		//Check all bullets
 		for (i = 0; i < BULLET_COUNT; i = i + 1) begin
-				left_x = bullet_left_x[i * 10 +: 10];
-				right_x = bullet_right_x[i * 10 +: 10];
-				top_y = bullet_top_y[i * 10 +: 10];
-				bottom_y = bullet_bottom_y[i * 10 +: 10];
+				glyph_size = $signed({2'b00, bullet_glyph_size[i * 10 +: 10]});
+				center_x = $signed({2'b00, bullet_x[i * 10 +: 10]});
+				center_y = $signed({2'b00, bullet_y[i * 10 +: 10]});
+				left_x = center_x - (glyph_size / 2);
+				top_y = center_y - (glyph_size / 2);
 				
-				if (vga_blank_n && bullet_enable[i] && 
-					(right_x > left_x) && (bottom_y > top_y) && 
-					(x_pos >= left_x)  && (x_pos < right_x) &&
-					(y_pos >= top_y) && (y_pos < bottom_y)) begin
+				if (vga_blank_n && bullet_enable[i] && (glyph_size > 0) &&
+					(screen_x >= left_x) && (screen_x < left_x + glyph_size) &&
+					(screen_y >= top_y) && (screen_y < top_y + glyph_size)) begin
 				
 					in_glyph = 1'b1;
 				
-					selected_x = x_pos - left_x;
-					selected_y = y_pos - top_y;
-					selected_width = right_x - left_x;
-					selected_mem_address = bullet_mem_address[i * 16 +: 16];
+					selected_x = screen_x - left_x;
+					selected_y = screen_y - top_y;
+					selected_width = glyph_size;
+					selected_mem_address = bullet_mem_address[i * 16 +:16];
 				
 					end
 				end
 		
 		
 		//check spaceship
-		if (vga_blank_n && ship_enable && (ship_right_x > ship_left_x) &&
-			(ship_bottom_y > ship_top_y) && (x_pos >= ship_left_x) &&
-			(x_pos < ship_right_x) && (y_pos >= ship_top_y) &&
-			(y_pos < ship_bottom_y)) begin
+		
+		glyph_size = $signed({2'b00, ship_glyph_size});
+		center_x = $signed({2'b00, ship_x});
+		center_y = $signed({2'b00, ship_y});
+		left_x = center_x - (glyph_size / 2);
+		top_y = center_y - (glyph_size / 2);
+		
+		if (vga_blank_n && ship_enable && (glyph_size > 0) &&
+		   (screen_x >= left_x) && (screen_x < left_x + glyph_size) &&
+			(screen_y >= top_y) && (screen_y < top_y + glyph_size)) begin
 			
 			in_glyph = 1'b1;
 			
-			selected_x = x_pos - ship_left_x;
-			selected_y = y_pos - ship_top_y;
-			selected_width = ship_right_x - ship_left_x;
+			selected_x = screen_x - left_x;
+			selected_y = screen_y - top_y;
+			selected_width = glyph_size;
 			selected_mem_address = ship_mem_address;
 			end
 		end
