@@ -3,7 +3,7 @@
 
 module bram
 #(
-    parameter DATA_WIDTH = 16, parameter ADDR_WIDTH = 10, parameter MEM_FILE = ""
+    parameter DATA_WIDTH = 16, parameter ADDR_WIDTH = 16, parameter MEM_FILE = ""
 )
 (
     input [(DATA_WIDTH-1):0] data_a, data_b,

@@ -110,26 +110,6 @@ set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/mux.v -section_id cpu_pri
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/params.sv -section_id cpu_printDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/pc.v -section_id cpu_printDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/regfile_2D_memory.v -section_id cpu_printDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../simulation/cpu_questaDebugger_tb.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/alu.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/bram.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu_decoder.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu_fsm.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/datapath.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/flagReg.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/mux.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/pc.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/params.sv -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/regfile_2D_memory.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../src/bram.mem -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../src/bram.mem.bak -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../src/Branch_Type_Instructions.mem -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../src/Load_Type_Instructions.mem -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../src/Multiple_Type_Instructions.mem -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../src/RI_Type_Instructions.mem -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../src/RI_Type_Instructions.mem.bak -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../src/Store_Type_Instructions.mem -section_id cpu_questaDebugger_tb
 set_location_assignment PIN_A13 -to VGA_R[0]
 set_location_assignment PIN_C13 -to VGA_R[1]
 set_location_assignment PIN_E13 -to VGA_R[2]
@@ -186,58 +166,54 @@ set_global_assignment -name EDA_TIME_SCALE "1 ps" -section_id eda_simulation
 set_global_assignment -name EDA_TEST_BENCH_ENABLE_STATUS TEST_BENCH_MODE -section_id eda_simulation
 set_global_assignment -name EDA_NATIVELINK_SIMULATION_TEST_BENCH cpu_questaDebugger_tb -section_id eda_simulation
 set_global_assignment -name EDA_TEST_BENCH_NAME cpu_questaDebugger_tb -section_id eda_simulation
-set_global_assignment -name EDA_TEST_BENCH_FILE ../CR16_Assembler/assembler.py -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../CR16_Assembler/Commands.txt -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../CR16_Assembler/program.asm -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../CR16_Assembler/program.mem -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../CR16_Assembler/program_expanded.asm -section_id cpu_questaDebugger_tb
+set_global_assignment -name VERILOG_FILE ../simulation/cpu_questaDebugger_tb.v
+set_global_assignment -name VERILOG_FILE ../hdl/vga_controller.v
+set_global_assignment -name VERILOG_FILE ../hdl/top.v
+set_global_assignment -name VERILOG_FILE ../hdl/regfile_2D_memory.v
+set_global_assignment -name VERILOG_FILE ../hdl/pc.v
+set_global_assignment -name SYSTEMVERILOG_FILE ../hdl/params.sv
+set_global_assignment -name VERILOG_FILE ../hdl/mux.v
+set_global_assignment -name VERILOG_FILE ../hdl/HexTo7Seg.v
+set_global_assignment -name VERILOG_FILE ../hdl/glyph_renderer.v
+set_global_assignment -name VERILOG_FILE ../hdl/flagReg.v
+set_global_assignment -name VERILOG_FILE ../hdl/double_dabble.v
+set_global_assignment -name VERILOG_FILE ../hdl/datapath.v
+set_global_assignment -name VERILOG_FILE ../hdl/cpu_fsm.v
+set_global_assignment -name VERILOG_FILE ../hdl/cpu_decoder.v
+set_global_assignment -name VERILOG_FILE ../hdl/cpu.v
+set_global_assignment -name VERILOG_FILE ../hdl/clk_divider.v
+set_global_assignment -name VERILOG_FILE ../hdl/bram.v
+set_global_assignment -name VERILOG_FILE ../hdl/atari_controller.v
+set_global_assignment -name VERILOG_FILE ../hdl/alu.v
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/alu.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/alu.v.bak -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/atari_controller.v -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/atari_controller.v.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/bram.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/bram.v.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/clk_divider.v -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu.v.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu_decoder.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu_decoder.v.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu_fsm.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/cpu_fsm.v.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/datapath.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/datapath.v.bak -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/double_dabble.v -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/flagReg.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/flagReg.v.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/glyph_renderer.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/HexTo7Seg.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/mux.v.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/mux.v -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/params.sv -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/params.sv.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/pc.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/pc.v.bak -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/regfile.v.bak -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/regfile_2D_memory.v.bak -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/regfile_2D_memory.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/top.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/top.v.bak -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../simulation/cpu_tb.v.bak -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../simulation/fib_tb.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../simulation/bram_tb.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE ../simulation/alu_tb.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name VERILOG_FILE ../vga/glyph_renderer.v
-set_global_assignment -name VERILOG_FILE ../vga/vga_controller.v
-set_global_assignment -name VERILOG_FILE ../vga/hard_coded_vga.v
-set_global_assignment -name VERILOG_FILE ../vga/hard_coded_bitgen.v
-set_global_assignment -name VERILOG_FILE ../vga/clk_divider.v
-set_global_assignment -name VERILOG_FILE ../vga/block_mover.v
-set_global_assignment -name SOURCE_FILE ../src/Store_Type_Instructions.mem
-set_global_assignment -name SOURCE_FILE ../src/RI_Type_Instructions.mem
-set_global_assignment -name SOURCE_FILE ../src/Multiple_Type_Instructions.mem
-set_global_assignment -name SOURCE_FILE ../src/Load_Type_Instructions.mem
-set_global_assignment -name SOURCE_FILE ../src/Branch_Type_Instructions.mem
-set_global_assignment -name VERILOG_FILE ../hdl/cpu_fsm.v
-set_global_assignment -name VERILOG_FILE ../hdl/double_dabble.v
-set_global_assignment -name VERILOG_FILE ../hdl/bram.v
-set_global_assignment -name VERILOG_FILE ../hdl/top.v
-set_global_assignment -name VERILOG_FILE ../hdl/regfile.v
-set_global_assignment -name SYSTEMVERILOG_FILE ../hdl/params.sv
-set_global_assignment -name VERILOG_FILE ../hdl/HexTo7Seg.v
-set_global_assignment -name VERILOG_FILE ../hdl/datapath.v
-set_global_assignment -name VERILOG_FILE ../hdl/alu.v
-set_global_assignment -name VERILOG_FILE ../hdl/regfile_2D_memory.v
-set_global_assignment -name VERILOG_FILE ../hdl/flagReg.v
-set_global_assignment -name VERILOG_FILE ../hdl/mux.v
-set_global_assignment -name VERILOG_FILE ../hdl/pc.v
-set_global_assignment -name VERILOG_FILE ../hdl/cpu.v
-set_global_assignment -name VERILOG_FILE ../hdl/cpu_decoder.v
-set_global_assignment -name VERILOG_FILE ../simulation/cpu_questaDebugger_tb.v
-set_global_assignment -name VERILOG_FILE ../hdl/atari_controller.v
-set_global_assignment -name VERILOG_FILE ../hdl/vga_top.v
+set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/vga_controller.v -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../TestPrograms/Test_Glyph_Renderer.mem -section_id cpu_questaDebugger_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE ../simulation/cpu_questaDebugger_tb.v -section_id cpu_questaDebugger_tb
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

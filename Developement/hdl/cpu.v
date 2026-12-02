@@ -184,7 +184,7 @@ module cpu #(
     clk_divider clk_div 
 	 (
     .clk(clk),
-    .rst(reset),
+    .reset(reset),
     .div_clk(vga_clk)
     );
 	 
@@ -198,7 +198,7 @@ module cpu #(
 	 vga_controller vga_ctrl 
 	 (
     .vga_clk(vga_clk),
-    .rst(reset),
+    .reset(reset),
 
     .vga_hs(vga_hs),
     .vga_vs(vga_vs),
@@ -214,21 +214,18 @@ module cpu #(
 	 .ASTEROID_COUNT(0),
 	 .OBJECT_BASE_ADDRESS(16'd200)
 	 )
-	 glypher
+	 glypher 
 	 (
-    .clk(clk),
+    .clk(vga_clk),
     .reset(reset),
-
     .vga_blank_n(vga_blank_n),
     .hcount(hcount),
     .vcount(vcount),
-
     .memory_data(memory_data),
     .memory_address(memory_address),
-
     .glyph_address(glyph_address),
     .rgb(rgb)
-	 );
+);
 		
 	 // ============================================================
     // BRAM Address Multiplexer

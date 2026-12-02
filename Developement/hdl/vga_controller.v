@@ -1,7 +1,7 @@
 
 module vga_controller (
     input wire vga_clk,
-    input wire rst,
+    input wire reset,
 
     output wire vga_hs,
     output wire vga_vs,
@@ -39,9 +39,9 @@ parameter V_TOTAL       = 10'd525;
 // Both counters reset after reaching their respective totals.
 // ---------------------------------------------------------
 
-always @(posedge vga_clk or negedge rst) begin
+always @(posedge vga_clk or posedge reset) begin
 
-    if (!rst) begin
+    if (reset) begin
         hcount <= 10'd0;
         vcount <= 10'd0;
     end

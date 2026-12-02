@@ -1,3 +1,5 @@
+// All of the stuff below is program data that just moves the object in memory around. It is simple code.
+
 1101_1111_0000_0000 // 0000: MOVI 0, R15    <- line 1: main:
 1000_0000_0111_0000 // 0001: FRAME    <- line 2: FRAME
 1000_0000_0111_0000 // 0002: FRAME    <- line 3: FRAME
@@ -28,7 +30,7 @@
 0100_1110_1100_1101 // 0027: JCOND UC, R13    <- line 25: RET
 
 @C8 // Address 200
-// Declare an object state in memory at address _____
+// Declaration of an object state in memory at address 200
 0000_0000_1000_0000 // XPos = 128
 0000_0000_1000_0000 // YPos = 128
 0000_0000_0000_0000 // Rotation = 0
@@ -37,9 +39,10 @@
 0000_0000_0000_0001 // Dx = 1
 0000_0000_0000_0001 // Dy = 1
 
+// RGB565
 @100 // Address 256
-00000000_00000001
-00000000_00110011
+00000000_00000001 // Glyph Number
+00000000_00110011 // Glyph Size (Image is square)
 00000_000000_00000
 00000_000000_00000
 00000_000000_00000

@@ -1,12 +1,12 @@
 module clk_divider
 (
 	input wire clk, 
-	input wire rst,
+	input wire reset,
 	output reg div_clk
 );
 
-always @(posedge clk, negedge rst) begin
-		if (~rst) begin
+always @(posedge clk, posedge reset) begin
+		if (reset) begin
 			div_clk <= 1'b0; 
 		end
 		else begin

@@ -278,7 +278,7 @@ module cpu_fsm (
 
     // Default every output before decoding the current state.
     // This prevents unintended latches in combinational logic.
-    always @(CurrentState) begin
+    always @(*) begin
         PCEnable                            		= 1'b0;
         PCImmediateMultiplexorControl           = 1'b0;
 		  PCTargetMultiplexorControl					= 1'b0;

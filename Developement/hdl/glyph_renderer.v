@@ -38,7 +38,6 @@ module glyph_renderer
     // Glyph sizes retrieved from glyph headers
     reg [9:0] object_glyph_size [0:OBJECT_COUNT-1];
 
-
     // =====================================================
     // 1. READ OBJECT DATA FROM MEMORY
     // =====================================================
@@ -49,11 +48,11 @@ module glyph_renderer
 
     // Horizontal front porch and sync
     assign horizontal_read_period =
-        (hcount >= 10'd784) || (hcount < 10'd96);
+		  (hcount >= 10'd784) || (hcount < 10'd144);
 
     // Vertical front porch and sync
     assign vertical_read_period =
-        (vcount >= 10'd515) || (vcount < 10'd2);
+		  (vcount >= 10'd515) || (vcount < 10'd35);
 
     assign object_read_period =
         horizontal_read_period && vertical_read_period;
@@ -308,9 +307,9 @@ module glyph_renderer
 
     wire [23:0] pixel_rgb;
 
-    assign red = {memory_data[15:11], 3'b000};
-    assign green = {memory_data[10:5], 2'b00};
-    assign blue = {memory_data[4:0], 3'b000};
+    assign red   = {memory_data[15:11], memory_data[15:13]};
+	 assign green = {memory_data[10:5],  memory_data[10:9]};
+	 assign blue  = {memory_data[4:0],   memory_data[4:2]};
 
     assign pixel_rgb = {red, green, blue};
 
