@@ -86,9 +86,9 @@ parameter DI     = 8'b0100_0011;
 parameter EI     = 8'b0100_0111;
 parameter EXCP   = 8'b0100_1011;
 parameter RETX   = 8'b0100_1001;
-parameter WAIT   = 8'b0000_0000;//
+parameter WAIT   = 8'b0000_0000; //
 parameter NOP 	  = 8'b0000_1100; // This is an unused OPCODE 3, do not repeat implementation.
 
-parameter FRAME = 8'b1000_0111; // This is an unused OPCODE 7, do not repeat implementation.
+parameter FRAME = 8'b1000_1111; // This is an unused OPCODE 7, do not repeat implementation.
 
 `endif

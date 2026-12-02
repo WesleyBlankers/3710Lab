@@ -10,6 +10,8 @@ module glyph_renderer
     input wire vga_blank_n,
     input wire [9:0] hcount,
     input wire [9:0] vcount,
+	 
+	 output reg FramePulse,
 
     // Data received from BRAM
     input wire [15:0] memory_data,
@@ -319,5 +321,15 @@ module glyph_renderer
         else
             rgb = 24'h000000;
     end
+
+		always @(posedge clk or posedge reset) begin
+			 if (reset) begin
+				  FramePulse <= 1'b0;
+			 end
+			 else begin
+				  FramePulse <= (x_pos == 0 && y_pos == 0);
+			 end
+		end
+	 
 
 endmodule

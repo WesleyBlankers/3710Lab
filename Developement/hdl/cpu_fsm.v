@@ -4,6 +4,7 @@ module cpu_fsm (
 
     input  wire [15:0] Instruction,   // Instruction currently presented to the FSM
     input  wire [4:0]  FlagsRegister,  // ALU status flags: C, L, F, Z, N
+	 input  wire		  FramePulse,
 
     // Program counter control
     output reg         PCEnable,                    		// Enables the PC to update
@@ -256,11 +257,11 @@ module cpu_fsm (
 					 NextState = FETCH;
 				end
 				
-				// Frame instruction waits for 1/60 of a second.
+				// Frame instruction waits for VGA to start a new frame.
 				FRAME: begin
-					 if (FrameCounter >= FRAME_CYCLES - 1'b1)
+					 if (FramePulse) begin
 						  NextState = FETCH;
-					 else
+					 end else
 						  NextState = FRAME;
 				end
 
@@ -278,7 +279,7 @@ module cpu_fsm (
 
     // Default every output before decoding the current state.
     // This prevents unintended latches in combinational logic.
-    always @(*) begin
+    always @(CurrentState) begin
         PCEnable                            		= 1'b0;
         PCImmediateMultiplexorControl           = 1'b0;
 		  PCTargetMultiplexorControl					= 1'b0;
@@ -499,6 +500,13 @@ module cpu_fsm (
 					 BMultiplexorControl = Instruction[3:0];
 				end
 				
+				// ----------------------------------------------------
+            // FRAME: Advance PC when the VGA signals the beginning of a new frame.
+            // ----------------------------------------------------
+				FRAME: begin
+					 PCEnable = FramePulse;
+				end
+				
             // ----------------------------------------------------
             // Invalid state
             // ----------------------------------------------------
@@ -507,20 +515,4 @@ module cpu_fsm (
             end
         endcase
     end
-	 
-    always @(posedge clk or posedge reset) begin
-		 if (reset) begin
-			  FrameCounter <= 20'd0;
-		 end
-		 else if (CurrentState == FRAME) begin
-			  if (FrameCounter == FRAME_CYCLES - 1'b1)
-					FrameCounter <= 20'd0;
-			  else
-					FrameCounter <= FrameCounter + 1'b1;
-		 end
-		 else begin
-			  FrameCounter <= 20'd0;
-    end
-end
-
 endmodule

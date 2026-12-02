@@ -80,7 +80,7 @@ OPCODESLSB = {
     "STOR": 0b0100, "SPR": 0b0101, "ZRXB": 0b0110, "EI": 0b0111,
     "JAL": 0b1000, "RETX": 0b1001, "TBIT": 0b1010, "EXCP": 0b1011,
     "JCOND": 0b1100, "SCOND": 0b1101, "TBITI": 0b1110,
-    "FRAME": 0b0111,
+    "FRAME": 0b1111,
 }
 
 COND_CODES = {

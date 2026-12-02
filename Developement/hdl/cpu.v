@@ -76,6 +76,8 @@ module cpu #(
 
 	 wire [15:0] memory_data;
 	 wire [15:0] memory_address;
+	 
+	 wire FramePulse;
 
 	 wire [15:0] glyph_address;
 	 wire [23:0] rgb;
@@ -137,6 +139,7 @@ module cpu #(
     cpu_fsm fsm (
 			.clk(clk),
 			.reset(reset),
+			.FramePulse(FramePulse),
 
 			.Instruction(Instruction),
 			.FlagsRegister(FlagsRegister),
@@ -221,6 +224,7 @@ module cpu #(
     .vga_blank_n(vga_blank_n),
     .hcount(hcount),
     .vcount(vcount),
+	 .FramePulse(FramePulse),
     .memory_data(memory_data),
     .memory_address(memory_address),
     .glyph_address(glyph_address),
