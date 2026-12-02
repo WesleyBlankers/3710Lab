@@ -15,7 +15,7 @@ module cpu_questaDebugger_tb;
     cpu #(
         .ADDR_WIDTH(16),
         .DATA_WIDTH(16),
-        .MEM_FILE("../../../CR16_Assembler/program.mem")
+        .MEM_FILE("../../../TestPrograms/Test_Glyph_Renderer.mem")
     ) uut (
         .clk(clk),
         .reset(reset)
