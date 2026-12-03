@@ -56,8 +56,8 @@ module cpu_questaDebugger_tb;
     initial begin
         // 1 frame at 60 Hz = 16,666,667 ns (16.67 ms)
         // Run for 20 ms (20,000,000 ns) to capture a full frame + vertical blanking
-        #20_000_000;
-        $display("Simulation finished after %0d cycles (20 ms).", cycle);
+        #50_000_000;
+        $display("Simulation finished after %0d cycles (50 ms).", cycle);
         $stop;
     end
 endmodule

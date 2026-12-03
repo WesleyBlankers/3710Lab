@@ -9,7 +9,8 @@ module cpu_decoder (
 	 output reg			 JALtype,
 	 output reg			 Ctype,
 	 output reg			 CItype,
-	 output reg			 Ftype
+	 output reg			 Ftype,
+	 output reg			 Wtype
 );
 
 `include "params.sv"
@@ -27,6 +28,7 @@ always @(*) begin
 	 Ctype  = 1'b0;
 	 CItype = 1'b0;
 	 Ftype = 1'b0;
+	 Wtype = 1'b0;
 
 
         casex (Opcode)
@@ -38,7 +40,7 @@ always @(*) begin
             SUB, SUBC, MUL,
             AND, OR, XOR, NOT,
             MOV,
-            LSH, ALSH:  		//Should this be ASHU? ALSH isn't in the ISA. 
+            LSH, ALSH:
                 Rtype = 1'b1;
 
             // =========================================
@@ -94,10 +96,16 @@ always @(*) begin
                 JALtype = 1'b1;
 					 
 				// =========================================
-            // Wait Frame.
+            // FRAME-Type: Hold execution until a new frame starts
             // =========================================
 				FRAME:
 					 Ftype = 1'b1;
+					 
+				// =========================================
+            // WAIT-Type: Hold execution for one instruction
+            // =========================================
+				WAIT, NOP:
+					 Wtype = 1'b1;
 
             // =========================================
             // Other system instructions
@@ -119,6 +127,7 @@ always @(*) begin
 					 Ctype  = 1'b0;
 					 CItype = 1'b0;
 					 Ftype = 1'b0;
+					 Wtype = 1'b1;
 
             end
 

@@ -48,6 +48,7 @@ module cpu_fsm (
 	 wire CompareInstruction;
 	 wire CompareImmediateInstruction;
 	 wire FrameInstruction;
+	 wire WaitInstruction;
 
 	 // CurrentState stores the active state.
     // NextState is calculated by the combinational next-state logic.
@@ -65,11 +66,6 @@ module cpu_fsm (
     // Extract the low eight bits as the immediate/displacement.
     assign Immediate = Instruction[7:0];
 	 
-	 // Register for the FrameInstruction
-	 reg [19:0] FrameCounter;
-	 
-	 localparam [19:0] FRAME_CYCLES = 20'd833333;
-
     // Determine the instruction class from the opcode.
     cpu_decoder decoder (
         .Opcode (Opcode),
@@ -82,7 +78,8 @@ module cpu_fsm (
 		  .JALtype(JumpAndLinkInstruction),
 		  .Ctype	 (CompareInstruction),
 		  .CItype (CompareImmediateInstruction),
-		  .Ftype (FrameInstruction)
+		  .Ftype (FrameInstruction),
+		  .Wtype (WaitInstruction)
     );
 
     // ------------------------------------------------------------
@@ -90,21 +87,21 @@ module cpu_fsm (
     // ------------------------------------------------------------
 
     // Three bits are sufficient to represent the seven states.
-    localparam FETCH   = 4'd0;  // Fetch instruction from memory
-    localparam DECODE  = 4'd1;  // Determine instruction type
-    localparam R_TYPE  = 4'd2;  // Execute register operation
-	 localparam I_TYPE  = 4'd3;  // Execute immediate operation
-	 localparam C_TYPE  = 4'd4;  // Execute Compare Operation
-	 localparam CI_TYPE = 4'd5;  // Execute Compare Immediate Operation
-    localparam STORE   = 4'd6;  // Write data to memory
-    localparam LOAD_1  = 4'd7;  // Initiate memory read for a load
-    localparam LOAD_2  = 4'd8;  // Write loaded data into a register
-    localparam BRANCH  = 4'd9;  // Evaluate and execute a branch
-	 localparam JUMP	  = 4'd10;  // Execute Jump instruction
-	 localparam JAL_1	  = 4'd11;  // Execute JAL_1 instruction
-	 localparam JAL_2	  = 4'd12;  // Execute JAL_2 instruction
-	 localparam FRAME	  = 4'd13;
-	 
+    localparam FETCH   			= 4'd0;  // Fetch instruction from memory
+    localparam DECODE  			= 4'd1;  // Determine instruction type
+    localparam R_TYPE  			= 4'd2;  // Execute register operation
+	 localparam I_TYPE  			= 4'd3;  // Execute immediate operation
+	 localparam C_TYPE  			= 4'd4;  // Execute Compare Operation
+	 localparam CI_TYPE 			= 4'd5;  // Execute Compare Immediate Operation
+    localparam STORE   			= 4'd6;  // Write data to memory
+    localparam LOAD_1  			= 4'd7;  // Initiate memory read for a load
+    localparam LOAD_2  			= 4'd8;  // Write loaded data into a register
+    localparam BRANCH  			= 4'd9;  // Evaluate and execute a branch
+	 localparam JUMP	  			= 4'd10; // Execute Jump instruction
+	 localparam JAL_1	  			= 4'd11; // Execute JAL_1 instruction
+	 localparam JAL_2	  			= 4'd12; // Execute JAL_2 instruction
+	 localparam HOLD	  	= 4'd13; // Hold Execution State
+	 localparam ADVANCE	= 4'd14; // Continue Execution State
 
     // ------------------------------------------------------------
     // Branch-condition evaluation
@@ -197,7 +194,9 @@ module cpu_fsm (
 				    else if (JumpAndLinkInstruction)
 						  NextState = JAL_1;
 					 else if (FrameInstruction)
-						  NextState = FRAME;
+						  NextState = HOLD;
+					 else if (WaitInstruction)
+						  NextState = ADVANCE;
                 else
                     NextState = FETCH;  // Unsupported instruction
             end
@@ -258,11 +257,16 @@ module cpu_fsm (
 				end
 				
 				// Frame instruction waits for VGA to start a new frame.
-				FRAME: begin
+				HOLD: begin
 					 if (FramePulse) begin
-						  NextState = FETCH;
+						  NextState = ADVANCE;
 					 end else
-						  NextState = FRAME;
+						  NextState = HOLD;
+				end
+				
+			   // Frame instruction waits for VGA to start a new frame.
+				ADVANCE: begin
+					 NextState = FETCH;
 				end
 
             // Recover from an invalid state.
@@ -279,7 +283,7 @@ module cpu_fsm (
 
     // Default every output before decoding the current state.
     // This prevents unintended latches in combinational logic.
-    always @(CurrentState) begin
+    always @(CurrentState or FramePulse) begin
         PCEnable                            		= 1'b0;
         PCImmediateMultiplexorControl           = 1'b0;
 		  PCTargetMultiplexorControl					= 1'b0;
@@ -503,8 +507,8 @@ module cpu_fsm (
 				// ----------------------------------------------------
             // FRAME: Advance PC when the VGA signals the beginning of a new frame.
             // ----------------------------------------------------
-				FRAME: begin
-					 PCEnable = FramePulse;
+				ADVANCE: begin
+					 PCEnable = 1'b1;
 				end
 				
             // ----------------------------------------------------

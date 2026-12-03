@@ -85,8 +85,7 @@ module glyph_renderer
         + (object_index * OBJECT_WORDS)
         + field_index;
 
-    assign read_object_data =
-        (state == REQUEST) && object_read_period;
+    assign read_object_data = (state == REQUEST) || (state == CAPTURE);
 
     // Select between reading object data and pixel data
     assign memory_address = read_object_data ?
@@ -321,7 +320,8 @@ module glyph_renderer
         else
             rgb = 24'h000000;
     end
-
+	 
+	 // Logic for FRAME instruction.
 		always @(posedge clk or posedge reset) begin
 			 if (reset) begin
 				  FramePulse <= 1'b0;

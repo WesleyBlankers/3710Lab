@@ -1,13 +1,8 @@
 main:
 	FRAME
-	FRAME
-	FRAME
-	FRAME
-	FRAME
-	FRAME
-	FRAME
 	CALL alter_glyph_state
-    jcond UC, R7
+	Jcond UC, R7
+    RET
 
 alter_glyph_state:
 	MOVI 200, R0 // Load the address of the glyph state into R0

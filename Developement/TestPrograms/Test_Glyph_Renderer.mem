@@ -2,32 +2,26 @@
 
 1101_1111_0000_0000 // 0000: MOVI 0, R15    <- line 1: main:
 1000_0000_1111_0000 // 0001: FRAME    <- line 2: FRAME
-1000_0000_1111_0000 // 0002: FRAME    <- line 3: FRAME
-1000_0000_1111_0000 // 0003: FRAME    <- line 4: FRAME
-1000_0000_1111_0000 // 0004: FRAME    <- line 5: FRAME
-1000_0000_1111_0000 // 0005: FRAME    <- line 6: FRAME
-1000_0000_1111_0000 // 0006: FRAME    <- line 7: FRAME
-1000_0000_1111_0000 // 0007: FRAME    <- line 8: FRAME
-1101_1110_0000_0000 // 0008: MOVI 0, R14    <- line 9: CALL alter_glyph_state
-1000_1110_0000_1000 // 0009: LSHI 8, R14    <- line 9: CALL alter_glyph_state
-0010_1110_0000_1110 // 0010: ORI 14, R14    <- line 9: CALL alter_glyph_state
-0100_1101_1000_1110 // 0011: JAL R13, R14    <- line 9: CALL alter_glyph_state
-0100_1110_1100_0111 // 0012: jcond UC, R7    <- line 10: jcond UC, R7
-0000_0000_0000_0000 // 0013: WAIT    <- line 1: main:
-1001_1111_0000_0001 // 0014: SUBI 1, R15    <- line 12: alter_glyph_state:
-0100_1101_0100_1111 // 0015: STOR R13, R15    <- line 12: alter_glyph_state:
-1101_0000_1100_1000 // 0016: MOVI 200, R0    <- line 13: MOVI 200, R0 // Load the address of the glyph state into R0
-0100_0001_0000_0000 // 0017: LOAD R1, R0    <- line 14: LOAD R1, R0  // Load the Xpos from memory into R1
-0101_0000_0000_0001 // 0018: ADDI 1, R0    <- line 15: ADDI 1, R0   // Move to the next memory location
-0100_0010_0000_0000 // 0019: LOAD R2, R0    <- line 16: LOAD R2, R0  // Load the Ypos from memory into R2
-0101_0001_0000_0001 // 0020: ADDI 1, R1    <- line 19: ADDI 1, R1   // Increment Xpos by 1
-0101_0010_0000_0001 // 0021: ADDI 1, R2    <- line 20: ADDI 1, R2   // Increment Ypos by 1
-0100_0010_0100_0000 // 0022: STOR R2, R0    <- line 21: STOR R2, R0 // Store the updated Ypos back to memory
-1001_0000_0000_0001 // 0023: SUBI 1, R0    <- line 22: SUBI 1, R0   // Move back to the Xpos memory location
-0100_0001_0100_0000 // 0024: STOR R1, R0    <- line 23: STOR R1, R0 // Store the updated Xpos back to memory
-0100_1101_0000_1111 // 0025: LOAD R13, R15    <- line 25: RET
-0101_1111_0000_0001 // 0026: ADDI 1, R15    <- line 25: RET
-0100_1110_1100_1101 // 0027: JCOND UC, R13    <- line 25: RET
+1101_1110_0000_0000 // 0002: MOVI 0, R14    <- line 3: CALL alter_glyph_state
+1000_1110_0000_1000 // 0003: LSHI 8, R14    <- line 3: CALL alter_glyph_state
+0010_1110_0000_1000 // 0004: ORI 8, R14    <- line 3: CALL alter_glyph_state
+0100_1101_1000_1110 // 0005: JAL R13, R14    <- line 3: CALL alter_glyph_state
+0100_1110_1100_0111 // 0006: Jcond UC, R7    <- line 4: Jcond UC, R7
+0000_0000_0000_0000 // 0007: WAIT    <- line 5: RET
+1001_1111_0000_0001 // 0008: SUBI 1, R15    <- line 7: alter_glyph_state:
+0100_1101_0100_1111 // 0009: STOR R13, R15    <- line 7: alter_glyph_state:
+1101_0000_1100_1000 // 0010: MOVI 200, R0    <- line 8: MOVI 200, R0 // Load the address of the glyph state into R0
+0100_0001_0000_0000 // 0011: LOAD R1, R0    <- line 9: LOAD R1, R0  // Load the Xpos from memory into R1
+0101_0000_0000_0001 // 0012: ADDI 1, R0    <- line 10: ADDI 1, R0   // Move to the next memory location
+0100_0010_0000_0000 // 0013: LOAD R2, R0    <- line 11: LOAD R2, R0  // Load the Ypos from memory into R2
+0101_0001_0000_0001 // 0014: ADDI 1, R1    <- line 14: ADDI 1, R1   // Increment Xpos by 1
+0101_0010_0000_0001 // 0015: ADDI 1, R2    <- line 15: ADDI 1, R2   // Increment Ypos by 1
+0100_0010_0100_0000 // 0016: STOR R2, R0    <- line 16: STOR R2, R0 // Store the updated Ypos back to memory
+1001_0000_0000_0001 // 0017: SUBI 1, R0    <- line 17: SUBI 1, R0   // Move back to the Xpos memory location
+0100_0001_0100_0000 // 0018: STOR R1, R0    <- line 18: STOR R1, R0 // Store the updated Xpos back to memory
+0100_1101_0000_1111 // 0019: LOAD R13, R15    <- line 20: RET
+0101_1111_0000_0001 // 0020: ADDI 1, R15    <- line 20: RET
+0100_1110_1100_1101 // 0021: JCOND UC, R13    <- line 20: RET
 
 @C8 // Address 200
 // Declaration of an object state in memory at address 200
