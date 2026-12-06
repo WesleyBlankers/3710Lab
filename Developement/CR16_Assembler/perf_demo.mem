@@ -1,0 +1,3 @@
+// PERF; unconditional branch back one word to PERF.
+1000000010100000
+1100111011111111

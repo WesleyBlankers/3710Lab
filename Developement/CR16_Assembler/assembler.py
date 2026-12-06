@@ -62,6 +62,7 @@ OPCODESMSB = {
     "TBIT": 0b0100, "TBITI": 0b0100,
     "DI": 0b0100, "EI": 0b0100, "EXCP": 0b0100, "RETX": 0b0100,
     "FRAME": 0b1000,
+    "PERF": 0b1000,
 }
 
 # Opcode extension, bits 7-4 (immediate-type instructions have none)
@@ -81,6 +82,7 @@ OPCODESLSB = {
     "JAL": 0b1000, "RETX": 0b1001, "TBIT": 0b1010, "EXCP": 0b1011,
     "JCOND": 0b1100, "SCOND": 0b1101, "TBITI": 0b1110,
     "FRAME": 0b1111,
+    "PERF": 0b1010,
 }
 
 COND_CODES = {
@@ -94,7 +96,7 @@ COND_CODES = {
 ALIASES = {"ALSH": "ASHU"}
 
 # Instruction groups by operand layout
-NO_OPERAND = {"WAIT", "DI", "EI", "RETX", "FRAME"}
+NO_OPERAND = {"WAIT", "DI", "EI", "RETX", "FRAME", "PERF"}
 REG_SRC_DEST = {  # OP Rsrc, Rdest  -> Rdest in bits 11-8, Rsrc in bits 3-0
     "ADD", "ADDU", "ADDC", "SUB", "SUBC", "MUL", "AND", "OR", "XOR",
     "MOV", "CMP", "LSH", "ASHU", "SNXB", "ZRXB",

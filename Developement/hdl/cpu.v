@@ -2,26 +2,47 @@
 module cpu #(
     parameter ADDR_WIDTH = 16,
     parameter DATA_WIDTH = 16,
-    parameter MEM_FILE   = "../src/bram.mem"
+    parameter MEM_FILE   = "../../TestPrograms/Test_Glyph_Renderer_cleaned.mem"
 )(
-	 input wire clk,
-	 input wire reset,
-		
+	 // CPU Inputs
+	 input wire CLOCK_50,
+	 input wire [9:0]  SW,
+	 input wire [3:0]  KEY,
+	 input wire [35:0] GPIO_0,
+	 input wire [35:0] GPIO_1,
+	 
+	 // Output Diagnostics (If used)
+	 output wire [9:0] LEDR,
+	 output wire [6:0] HEX0,
+	 output wire [6:0] HEX1,
+	 output wire [6:0] HEX2,
+	 output wire [6:0] HEX3,
+	 output wire [6:0] HEX4,
+	 output wire [6:0] HEX5,
+	 
+	 // VGA Outputs
     output wire VGA_CLK,
     output wire VGA_BLANK_N,
     output wire VGA_VS,
     output wire VGA_HS,
-
+	 output wire VGA_SYNC_N,
+    
     output wire [7:0] VGA_R,
     output wire [7:0] VGA_G,
     output wire [7:0] VGA_B
 );
+	wire clk;
+	assign clk = CLOCK_50;
 
+	wire reset;
+	assign reset = ~KEY[0];
+	
     // ============================================================
     // Internal Wires: Instruction, Memory, and Datapath
     // ============================================================
 
     // Instruction and memory interface
+	 wire [15:0] AtariControllerState;
     wire [15:0] Instruction;
     wire [15:0] BramReadValue;
     wire [15:0] BramAddress;
@@ -81,6 +102,19 @@ module cpu #(
 
 	 wire [15:0] glyph_address;
 	 wire [23:0] rgb;
+	 
+	 // ============================================================
+	 // Atari Controller Module
+	 // ============================================================
+	 
+	 atari_controller controller (
+        .Up(GPIO_0[34]), 
+		  .Down(GPIO_0[32]), 
+		  .Left(GPIO_0[30]),
+        .Right(GPIO_0[28]), 
+		  .Button(GPIO_0[26]),
+        .AtariControllerState(AtariControllerState)
+    );
 
     // ============================================================
     // BRAM: Instruction and Data Memory
@@ -121,6 +155,7 @@ module cpu #(
         .ALUMultiplexorControl(ALUMultiplexorControl),
 		  .PCOut(PCOut),
         .BramReadValue(BramReadValue),
+		  .AtariControllerState(AtariControllerState),
         .Immediate(Immediate),
         .Opcode(Opcode),
         .FlagsRegister(FlagsRegister),
@@ -265,6 +300,7 @@ module cpu #(
 		assign VGA_HS      = vga_hs;
 		assign VGA_VS      = vga_vs;
 		assign VGA_BLANK_N = vga_blank_n;
+		assign VGA_SYNC_N  = 1'b0;
 
 		assign VGA_R = rgb[23:16];
 		assign VGA_G = rgb[15:8];

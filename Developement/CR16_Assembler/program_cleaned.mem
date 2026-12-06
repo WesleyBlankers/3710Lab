@@ -1,0 +1,31 @@
+1101111100000000 // 0000: MOVI 0, R15    <- line 1: main:
+1000000011110000 // 0001: FRAME    <- line 2: FRAME
+1000000011110000 // 0002: FRAME    <- line 3: FRAME
+1000000011110000 // 0003: FRAME    <- line 4: FRAME
+1000000011110000 // 0004: FRAME    <- line 5: FRAME
+1000000011110000 // 0005: FRAME    <- line 6: FRAME
+1000000011110000 // 0006: FRAME    <- line 7: FRAME
+1000000011110000 // 0007: FRAME    <- line 8: FRAME
+1000000011110000 // 0008: FRAME    <- line 9: FRAME
+1000000011110000 // 0009: FRAME    <- line 10: FRAME
+1000000011110000 // 0010: FRAME    <- line 11: FRAME
+1101111000000000 // 0011: MOVI 0, R14    <- line 12: CALL alterglyphstate
+1000111000001000 // 0012: LSHI 8, R14    <- line 12: CALL alterglyphstate
+0010111000010001 // 0013: ORI 17, R14    <- line 12: CALL alterglyphstate
+0100110110001110 // 0014: JAL R13, R14    <- line 12: CALL alterglyphstate
+0100111011000111 // 0015: Jcond UC, R7    <- line 13: Jcond UC, R7
+0000000000000000 // 0016: WAIT    <- line 14: RET
+1001111100000001 // 0017: SUBI 1, R15    <- line 16: alterglyphstate:
+0100110101001111 // 0018: STOR R13, R15    <- line 16: alterglyphstate:
+1101000011001000 // 0019: MOVI 200, R0    <- line 17: MOVI 200, R0 // Load the address of the glyph state into R0
+0100000100000000 // 0020: LOAD R1, R0    <- line 18: LOAD R1, R0  // Load the Xpos from memory into R1
+0101000000000001 // 0021: ADDI 1, R0    <- line 19: ADDI 1, R0   // Move to the next memory location
+0100001000000000 // 0022: LOAD R2, R0    <- line 20: LOAD R2, R0  // Load the Ypos from memory into R2
+0101000100000001 // 0023: ADDI 1, R1    <- line 23: ADDI 1, R1   // Increment Xpos by 1
+0101001000000001 // 0024: ADDI 1, R2    <- line 24: ADDI 1, R2   // Increment Ypos by 1
+0100001001000000 // 0025: STOR R2, R0    <- line 25: STOR R2, R0 // Store the updated Ypos back to memory
+1001000000000001 // 0026: SUBI 1, R0    <- line 26: SUBI 1, R0   // Move back to the Xpos memory location
+0100000101000000 // 0027: STOR R1, R0    <- line 27: STOR R1, R0 // Store the updated Xpos back to memory
+0100110100001111 // 0028: LOAD R13, R15    <- line 29: RET
+0101111100000001 // 0029: ADDI 1, R15    <- line 29: RET
+0100111011001101 // 0030: JCOND UC, R13    <- line 29: RET

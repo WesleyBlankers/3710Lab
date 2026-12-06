@@ -10,7 +10,8 @@ module cpu_decoder (
 	 output reg			 Ctype,
 	 output reg			 CItype,
 	 output reg			 Ftype,
-	 output reg			 Wtype
+	 output reg			 Wtype,
+    output reg        Ptype
 );
 
 `include "params.sv"
@@ -29,6 +30,7 @@ always @(*) begin
 	 CItype = 1'b0;
 	 Ftype = 1'b0;
 	 Wtype = 1'b0;
+    Ptype = 1'b0;
 
 
         casex (Opcode)
@@ -98,6 +100,7 @@ always @(*) begin
 				// =========================================
             // FRAME-Type: Hold execution until a new frame starts
             // =========================================
+				PERF: Ptype = 1'b1;
 				FRAME:
 					 Ftype = 1'b1;
 					 

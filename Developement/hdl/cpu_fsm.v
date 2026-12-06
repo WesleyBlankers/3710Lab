@@ -49,6 +49,7 @@ module cpu_fsm (
 	 wire CompareImmediateInstruction;
 	 wire FrameInstruction;
 	 wire WaitInstruction;
+    wire PeripheralInstruction;
 
 	 // CurrentState stores the active state.
     // NextState is calculated by the combinational next-state logic.
@@ -79,7 +80,8 @@ module cpu_fsm (
 		  .Ctype	 (CompareInstruction),
 		  .CItype (CompareImmediateInstruction),
 		  .Ftype (FrameInstruction),
-		  .Wtype (WaitInstruction)
+		  .Wtype (WaitInstruction),
+          .Ptype (PeripheralInstruction)
     );
 
     // ------------------------------------------------------------
@@ -102,6 +104,7 @@ module cpu_fsm (
 	 localparam JAL_2	  			= 4'd12; // Execute JAL_2 instruction
 	 localparam HOLD	  	= 4'd13; // Hold Execution State
 	 localparam ADVANCE	= 4'd14; // Continue Execution State
+	 localparam PERF		= 4'd15; // Transfer controller value to register
 
     // ------------------------------------------------------------
     // Branch-condition evaluation
@@ -193,6 +196,8 @@ module cpu_fsm (
 						  NextState = JUMP;
 				    else if (JumpAndLinkInstruction)
 						  NextState = JAL_1;
+					 else if (PeripheralInstruction)
+                          NextState = PERF;
 					 else if (FrameInstruction)
 						  NextState = HOLD;
 					 else if (WaitInstruction)
@@ -265,6 +270,11 @@ module cpu_fsm (
 				end
 				
 			   // Frame instruction waits for VGA to start a new frame.
+				PERF: begin
+                    NextState = FETCH;
+                end
+
+			   // Frame instruction waits for VGA to start a new frame.
 				ADVANCE: begin
 					 NextState = FETCH;
 				end
@@ -283,7 +293,7 @@ module cpu_fsm (
 
     // Default every output before decoding the current state.
     // This prevents unintended latches in combinational logic.
-    always @(CurrentState or FramePulse) begin
+    always @(*) begin
         PCEnable                            		= 1'b0;
         PCImmediateMultiplexorControl           = 1'b0;
 		  PCTargetMultiplexorControl					= 1'b0;
@@ -502,6 +512,14 @@ module cpu_fsm (
 					 // Select the jump-displacement path in the PC logic.
                 PCTargetMultiplexorControl = 1'b1;
 					 BMultiplexorControl = Instruction[3:0];
+				end
+				// ----------------------------------------------------
+            // PERF: Advance PC when the VGA signals the beginning of a new frame.
+            // ----------------------------------------------------
+				PERF: begin
+                    RegisterEnables = 16'h1000; // Write R12.
+                    ALUMultiplexorControl = 2'd3; // Controller input.
+                    PCEnable = 1'b1;
 				end
 				
 				// ----------------------------------------------------

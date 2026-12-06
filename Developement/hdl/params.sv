@@ -90,5 +90,6 @@ parameter WAIT   = 8'b0000_0000; //
 parameter NOP 	  = 8'b0000_1100; // This is an unused OPCODE 3, do not repeat implementation.
 
 parameter FRAME = 8'b1000_1111; // This is an unused OPCODE 7, do not repeat implementation.
+parameter PERF  = 8'b1000_1010; // Read controller into R12.
 
 `endif

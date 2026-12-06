@@ -8,6 +8,7 @@ module datapath(
 	 input  wire [1:0]  ALUMultiplexorControl,
 	 input  wire [15:0] PCOut,
 	 input  wire [15:0] BramReadValue,
+    input  wire [15:0] AtariControllerState,
 
     input  wire [7:0] Immediate,
     input  wire [7:0]  Opcode,
@@ -15,6 +16,7 @@ module datapath(
 	 output wire [4:0]  FlagsRegister,
 	 output wire [15:0] Ra,
 	 output wire [15:0] Rb,
+    output wire [15:0] DebugR12,
 	 	 
     input  wire        clk,
     input  wire        reset
@@ -63,7 +65,7 @@ module datapath(
     // ============================================================
 
 	 wire [15:0] ALUBus; 
-	 assign ALUBus = (ALUMultiplexorControl == 2'd0) ? ALUResult:(ALUMultiplexorControl == 2'd1) ? BramReadValue : (ALUMultiplexorControl == 2'd2) ? (PCOut + 16'd1) : ALUResult;    // 3 = N/A	
+	 assign ALUBus = (ALUMultiplexorControl == 2'd0) ? ALUResult : (ALUMultiplexorControl == 2'd1) ? BramReadValue : (ALUMultiplexorControl == 2'd2) ? (PCOut + 16'd1) : AtariControllerState;
 	
 
 	

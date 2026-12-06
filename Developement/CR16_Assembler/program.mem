@@ -1,22 +1,31 @@
 1101_1111_0000_0000 // 0000: MOVI 0, R15    <- line 1: main:
 1000_0000_1111_0000 // 0001: FRAME    <- line 2: FRAME
-1101_1110_0000_0000 // 0002: MOVI 0, R14    <- line 3: CALL alter_glyph_state
-1000_1110_0000_1000 // 0003: LSHI 8, R14    <- line 3: CALL alter_glyph_state
-0010_1110_0000_1000 // 0004: ORI 8, R14    <- line 3: CALL alter_glyph_state
-0100_1101_1000_1110 // 0005: JAL R13, R14    <- line 3: CALL alter_glyph_state
-0100_1110_1100_0111 // 0006: Jcond UC, R7    <- line 4: Jcond UC, R7
-0000_0000_0000_0000 // 0007: WAIT    <- line 5: RET
-1001_1111_0000_0001 // 0008: SUBI 1, R15    <- line 7: alter_glyph_state:
-0100_1101_0100_1111 // 0009: STOR R13, R15    <- line 7: alter_glyph_state:
-1101_0000_1100_1000 // 0010: MOVI 200, R0    <- line 8: MOVI 200, R0 // Load the address of the glyph state into R0
-0100_0001_0000_0000 // 0011: LOAD R1, R0    <- line 9: LOAD R1, R0  // Load the Xpos from memory into R1
-0101_0000_0000_0001 // 0012: ADDI 1, R0    <- line 10: ADDI 1, R0   // Move to the next memory location
-0100_0010_0000_0000 // 0013: LOAD R2, R0    <- line 11: LOAD R2, R0  // Load the Ypos from memory into R2
-0101_0001_0000_0001 // 0014: ADDI 1, R1    <- line 14: ADDI 1, R1   // Increment Xpos by 1
-0101_0010_0000_0001 // 0015: ADDI 1, R2    <- line 15: ADDI 1, R2   // Increment Ypos by 1
-0100_0010_0100_0000 // 0016: STOR R2, R0    <- line 16: STOR R2, R0 // Store the updated Ypos back to memory
-1001_0000_0000_0001 // 0017: SUBI 1, R0    <- line 17: SUBI 1, R0   // Move back to the Xpos memory location
-0100_0001_0100_0000 // 0018: STOR R1, R0    <- line 18: STOR R1, R0 // Store the updated Xpos back to memory
-0100_1101_0000_1111 // 0019: LOAD R13, R15    <- line 20: RET
-0101_1111_0000_0001 // 0020: ADDI 1, R15    <- line 20: RET
-0100_1110_1100_1101 // 0021: JCOND UC, R13    <- line 20: RET
+1000_0000_1111_0000 // 0002: FRAME    <- line 3: FRAME
+1000_0000_1111_0000 // 0003: FRAME    <- line 4: FRAME
+1000_0000_1111_0000 // 0004: FRAME    <- line 5: FRAME
+1000_0000_1111_0000 // 0005: FRAME    <- line 6: FRAME
+1000_0000_1111_0000 // 0006: FRAME    <- line 7: FRAME
+1000_0000_1111_0000 // 0007: FRAME    <- line 8: FRAME
+1000_0000_1111_0000 // 0008: FRAME    <- line 9: FRAME
+1000_0000_1111_0000 // 0009: FRAME    <- line 10: FRAME
+1000_0000_1111_0000 // 0010: FRAME    <- line 11: FRAME
+1101_1110_0000_0000 // 0011: MOVI 0, R14    <- line 12: CALL alter_glyph_state
+1000_1110_0000_1000 // 0012: LSHI 8, R14    <- line 12: CALL alter_glyph_state
+0010_1110_0001_0001 // 0013: ORI 17, R14    <- line 12: CALL alter_glyph_state
+0100_1101_1000_1110 // 0014: JAL R13, R14    <- line 12: CALL alter_glyph_state
+0100_1110_1100_0111 // 0015: Jcond UC, R7    <- line 13: Jcond UC, R7
+0000_0000_0000_0000 // 0016: WAIT    <- line 14: RET
+1001_1111_0000_0001 // 0017: SUBI 1, R15    <- line 16: alter_glyph_state:
+0100_1101_0100_1111 // 0018: STOR R13, R15    <- line 16: alter_glyph_state:
+1101_0000_1100_1000 // 0019: MOVI 200, R0    <- line 17: MOVI 200, R0 // Load the address of the glyph state into R0
+0100_0001_0000_0000 // 0020: LOAD R1, R0    <- line 18: LOAD R1, R0  // Load the Xpos from memory into R1
+0101_0000_0000_0001 // 0021: ADDI 1, R0    <- line 19: ADDI 1, R0   // Move to the next memory location
+0100_0010_0000_0000 // 0022: LOAD R2, R0    <- line 20: LOAD R2, R0  // Load the Ypos from memory into R2
+0101_0001_0000_0001 // 0023: ADDI 1, R1    <- line 23: ADDI 1, R1   // Increment Xpos by 1
+0101_0010_0000_0001 // 0024: ADDI 1, R2    <- line 24: ADDI 1, R2   // Increment Ypos by 1
+0100_0010_0100_0000 // 0025: STOR R2, R0    <- line 25: STOR R2, R0 // Store the updated Ypos back to memory
+1001_0000_0000_0001 // 0026: SUBI 1, R0    <- line 26: SUBI 1, R0   // Move back to the Xpos memory location
+0100_0001_0100_0000 // 0027: STOR R1, R0    <- line 27: STOR R1, R0 // Store the updated Xpos back to memory
+0100_1101_0000_1111 // 0028: LOAD R13, R15    <- line 29: RET
+0101_1111_0000_0001 // 0029: ADDI 1, R15    <- line 29: RET
+0100_1110_1100_1101 // 0030: JCOND UC, R13    <- line 29: RET

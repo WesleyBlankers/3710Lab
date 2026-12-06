@@ -1,4 +1,13 @@
 main:
+	FRAME 
+	FRAME 
+	FRAME 
+	FRAME 
+	FRAME 
+	FRAME
+	FRAME  	
+	FRAME 
+	FRAME 
 	FRAME
 	CALL alter_glyph_state
 	Jcond UC, R7
