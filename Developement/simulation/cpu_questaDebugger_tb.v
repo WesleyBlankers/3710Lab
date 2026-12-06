@@ -4,7 +4,7 @@ module cpu_questaDebugger_tb;
     
 	 reg clk;
 	 reg reset;
-
+	 
     wire VGA_CLK;
     wire VGA_BLANK_N;
     wire VGA_VS;
@@ -14,7 +14,6 @@ module cpu_questaDebugger_tb;
     wire [7:0] VGA_G;
     wire [7:0] VGA_B;
 	 
-	 
     integer cycle;
 
     // ============================================================
@@ -23,16 +22,24 @@ module cpu_questaDebugger_tb;
     cpu #(
         .ADDR_WIDTH(16),
         .DATA_WIDTH(16),
-        .MEM_FILE("../../../TestPrograms/Test_Glyph_Renderer_cleaned.mem")
+        .MEM_FILE("../../../TestPrograms/Test_Glyph_Controlled_cleaned.mem")
     ) uut (
-        .clk(clk),
-		  .resetHigh(reset),
-
+        .CLOCK_50(clk),
+        .SW(10'b0),                 // Tie unused switches low
+        .KEY({3'b111, ~reset}),     // Invert active-high reset for KEY[0]; keep KEY[3:1] unpressed (1)
+        .GPIO_0(36'b0),             // Tie unused GPIO low
+        .GPIO_1(36'b0),             // Tie unused GPIO low
+        
+        // Leave unused diagnostic outputs unconnected
+        .LEDR(),
+        .HEX0(), .HEX1(), .HEX2(), .HEX3(), .HEX4(), .HEX5(),
+        
+        // VGA Outputs
         .VGA_CLK(VGA_CLK),
         .VGA_BLANK_N(VGA_BLANK_N),
         .VGA_VS(VGA_VS),
         .VGA_HS(VGA_HS),
-
+        .VGA_SYNC_N(),              // Optional: wire this up if needed
         .VGA_R(VGA_R),
         .VGA_G(VGA_G),
         .VGA_B(VGA_B)

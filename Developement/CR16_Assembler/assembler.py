@@ -22,12 +22,20 @@ import sys
 # Configuration
 # ----------------------------------------------------------------------
 SP = "R15"            # stack pointer
-LR = "R13"            # link register
-SCRATCH = "R14"       # CALL scratch register
+LR = "R14"            # link register
+SCRATCH = "R13"       # CALL scratch register
 
 INIT_STACK = True     # main sets SP before running; set False if hardware does it
 STACK_TOP = 0x0000    # first push lands at STACK_TOP - 1 (0x0000 wraps to 0xFFFF)
 RESERVED_WORDS = 2048 # top of the address space reserved (not usable by code)
+
+# Hazard guards for the return sequence (each pad is one WAIT = 1-cycle no-op).
+# RET_PAD_BEFORE: WAITs before the epilogue's first LOAD. Guards a LOAD that
+#                 directly follows another LOAD (e.g. function ends in LOAD).
+# RET_PAD_AFTER:  WAITs between "LOAD R14" and "JCOND UC, R14" (load-to-use).
+# Set both to 0 to get the original, unpadded epilogue.
+RET_PAD_BEFORE = 1
+RET_PAD_AFTER = 1
 
 REGISTERS = {f"R{i}": i for i in range(16)}
 
@@ -481,6 +489,10 @@ def build_return(label_name, line, preserve):
 
     sequence = []
 
+    # Let any LOAD issued by the function body finish before we start popping.
+    for _ in range(RET_PAD_BEFORE):
+        sequence.append((line, "WAIT"))
+
     # Restore preserved registers (reverse order of the pushes).
     for register in reversed(preserve):
         sequence.append((line, f"LOAD {register}, {SP}"))
@@ -489,6 +501,8 @@ def build_return(label_name, line, preserve):
     # Restore return address and jump back to the caller.
     sequence.append((line, f"LOAD {LR}, {SP}"))
     sequence.append((line, f"ADDI 1, {SP}"))
+    for _ in range(RET_PAD_AFTER):
+        sequence.append((line, "WAIT"))
     sequence.append((line, f"JCOND UC, {LR}"))
 
     return sequence
@@ -586,7 +600,7 @@ def expand_instruction(instruction):
             f"MOVI {target}(HIGH), {SCRATCH}",
             f"LSHI 8, {SCRATCH}",
             f"ORI {target}(LOW), {SCRATCH}",
-            f"JAL {LR}, {SCRATCH}",  # JAL stores the next PC in R14.
+            f"JAL {LR}, {SCRATCH}",  # JAL stores the next PC in LR (R14).
         ]
 
     # Add additional pseudo-instructions here, for example:

@@ -2,30 +2,126 @@
 1000_0000_1111_0000 // 0001: FRAME    <- line 2: FRAME
 1000_0000_1111_0000 // 0002: FRAME    <- line 3: FRAME
 1000_0000_1111_0000 // 0003: FRAME    <- line 4: FRAME
-1000_0000_1111_0000 // 0004: FRAME    <- line 5: FRAME
-1000_0000_1111_0000 // 0005: FRAME    <- line 6: FRAME
-1000_0000_1111_0000 // 0006: FRAME    <- line 7: FRAME
-1000_0000_1111_0000 // 0007: FRAME    <- line 8: FRAME
-1000_0000_1111_0000 // 0008: FRAME    <- line 9: FRAME
-1000_0000_1111_0000 // 0009: FRAME    <- line 10: FRAME
-1000_0000_1111_0000 // 0010: FRAME    <- line 11: FRAME
-1101_1110_0000_0000 // 0011: MOVI 0, R14    <- line 12: CALL alter_glyph_state
-1000_1110_0000_1000 // 0012: LSHI 8, R14    <- line 12: CALL alter_glyph_state
-0010_1110_0001_0001 // 0013: ORI 17, R14    <- line 12: CALL alter_glyph_state
-0100_1101_1000_1110 // 0014: JAL R13, R14    <- line 12: CALL alter_glyph_state
-0100_1110_1100_0111 // 0015: Jcond UC, R7    <- line 13: Jcond UC, R7
-0000_0000_0000_0000 // 0016: WAIT    <- line 14: RET
-1001_1111_0000_0001 // 0017: SUBI 1, R15    <- line 16: alter_glyph_state:
-0100_1101_0100_1111 // 0018: STOR R13, R15    <- line 16: alter_glyph_state:
-1101_0000_1100_1000 // 0019: MOVI 200, R0    <- line 17: MOVI 200, R0 // Load the address of the glyph state into R0
-0100_0001_0000_0000 // 0020: LOAD R1, R0    <- line 18: LOAD R1, R0  // Load the Xpos from memory into R1
-0101_0000_0000_0001 // 0021: ADDI 1, R0    <- line 19: ADDI 1, R0   // Move to the next memory location
-0100_0010_0000_0000 // 0022: LOAD R2, R0    <- line 20: LOAD R2, R0  // Load the Ypos from memory into R2
-0101_0001_0000_0001 // 0023: ADDI 1, R1    <- line 23: ADDI 1, R1   // Increment Xpos by 1
-0101_0010_0000_0001 // 0024: ADDI 1, R2    <- line 24: ADDI 1, R2   // Increment Ypos by 1
-0100_0010_0100_0000 // 0025: STOR R2, R0    <- line 25: STOR R2, R0 // Store the updated Ypos back to memory
-1001_0000_0000_0001 // 0026: SUBI 1, R0    <- line 26: SUBI 1, R0   // Move back to the Xpos memory location
-0100_0001_0100_0000 // 0027: STOR R1, R0    <- line 27: STOR R1, R0 // Store the updated Xpos back to memory
-0100_1101_0000_1111 // 0028: LOAD R13, R15    <- line 29: RET
-0101_1111_0000_0001 // 0029: ADDI 1, R15    <- line 29: RET
-0100_1110_1100_1101 // 0030: JCOND UC, R13    <- line 29: RET
+1101_1101_0000_0000 // 0004: MOVI 0, R13    <- line 5: CALL update_glyph_state
+1000_1101_0000_1000 // 0005: LSHI 8, R13    <- line 5: CALL update_glyph_state
+0010_1101_0000_1011 // 0006: ORI 11, R13    <- line 5: CALL update_glyph_state
+0100_1110_1000_1101 // 0007: JAL R14, R13    <- line 5: CALL update_glyph_state
+1101_0111_0000_0000 // 0008: MOVI 0, R7    <- line 6: MOVI 0, R7
+0100_1110_1100_0111 // 0009: Jcond UC, R7    <- line 7: Jcond UC, R7
+0000_0000_0000_0000 // 0010: WAIT    <- line 8: RET
+1001_1111_0000_0001 // 0011: SUBI 1, R15    <- line 10: update_glyph_state:
+0100_1110_0100_1111 // 0012: STOR R14, R15    <- line 10: update_glyph_state:
+1101_1101_0000_0000 // 0013: MOVI 0, R13    <- line 11: Call load_glyph_state
+1000_1101_0000_1000 // 0014: LSHI 8, R13    <- line 11: Call load_glyph_state
+0010_1101_0100_0011 // 0015: ORI 67, R13    <- line 11: Call load_glyph_state
+0100_1110_1000_1101 // 0016: JAL R14, R13    <- line 11: Call load_glyph_state
+1000_0000_1010_0000 // 0017: PERF    <- line 13: PERF // Get the current peripheral state
+0000_0011_1101_1100 // 0018: MOV R12, R3    <- line 14: MOV R12, R3 // Store the peripheral state in R3
+0000_0100_1101_1100 // 0019: MOV R12, R4    <- line 15: MOV R12, R4 // Store the peripheral state in R4
+0000_0101_1101_1100 // 0020: MOV R12, R5    <- line 16: MOV R12, R5 // Store the peripheral state in R4
+0000_0110_1101_1100 // 0021: MOV R12, R6    <- line 17: MOV R12, R6 // Store the peripheral state in R4
+0000_0111_1101_1100 // 0022: MOV R12, R7    <- line 18: MOV R12, R7 // Store the peripheral state in R4
+0001_0011_0000_0001 // 0023: ANDI 1, R3    <- line 21: ANDI 1, R3  // Button
+0001_0100_0000_0010 // 0024: ANDI 2, R4    <- line 22: ANDI 2, R4  // Right
+0001_0101_0000_0100 // 0025: ANDI 4, R5    <- line 23: ANDI 4, R5  // Left
+0001_0110_0000_1000 // 0026: ANDI 8, R6    <- line 24: ANDI 8, R6  // Down
+0001_0111_0001_0000 // 0027: ANDI 16, R7    <- line 25: ANDI 16, R7 // Up
+1011_0011_0000_0001 // 0028: CMPI 1, R3    <- line 28: CMPI 1, R3
+1100_0001_0000_0101 // 0029: Bcond NE, 5    <- line 29: Bcond NE, 5
+1101_1101_0000_0000 // 0030: MOVI 0, R13    <- line 30: CALL ButtonPressed
+1000_1101_0000_1000 // 0031: LSHI 8, R13    <- line 30: CALL ButtonPressed
+0010_1101_0101_1000 // 0032: ORI 88, R13    <- line 30: CALL ButtonPressed
+0100_1110_1000_1101 // 0033: JAL R14, R13    <- line 30: CALL ButtonPressed
+1011_0100_0000_0010 // 0034: CMPI 2, R4    <- line 31: CMPI 2, R4
+1100_0001_0000_0101 // 0035: Bcond NE, 5    <- line 32: Bcond NE, 5
+1101_1101_0000_0000 // 0036: MOVI 0, R13    <- line 33: CALL RightPressed
+1000_1101_0000_1000 // 0037: LSHI 8, R13    <- line 33: CALL RightPressed
+0010_1101_0101_1111 // 0038: ORI 95, R13    <- line 33: CALL RightPressed
+0100_1110_1000_1101 // 0039: JAL R14, R13    <- line 33: CALL RightPressed
+1011_0101_0000_0100 // 0040: CMPI 4, R5    <- line 34: CMPI 4, R5
+1100_0001_0000_0101 // 0041: Bcond NE, 5    <- line 35: Bcond NE, 5
+1101_1101_0000_0000 // 0042: MOVI 0, R13    <- line 36: CALL LeftPressed
+1000_1101_0000_1000 // 0043: LSHI 8, R13    <- line 36: CALL LeftPressed
+0010_1101_0110_0111 // 0044: ORI 103, R13    <- line 36: CALL LeftPressed
+0100_1110_1000_1101 // 0045: JAL R14, R13    <- line 36: CALL LeftPressed
+1011_0110_0000_1000 // 0046: CMPI 8, R6    <- line 37: CMPI 8, R6
+1100_0001_0000_0101 // 0047: Bcond NE, 5    <- line 38: Bcond NE, 5
+1101_1101_0000_0000 // 0048: MOVI 0, R13    <- line 39: CALL DownPressed
+1000_1101_0000_1000 // 0049: LSHI 8, R13    <- line 39: CALL DownPressed
+0010_1101_0110_1111 // 0050: ORI 111, R13    <- line 39: CALL DownPressed
+0100_1110_1000_1101 // 0051: JAL R14, R13    <- line 39: CALL DownPressed
+1011_0111_0001_0000 // 0052: CMPI 16, R7    <- line 40: CMPI 16, R7
+1100_0001_0000_0101 // 0053: Bcond NE, 5    <- line 41: Bcond NE, 5
+1101_1101_0000_0000 // 0054: MOVI 0, R13    <- line 42: CALL UpPressed
+1000_1101_0000_1000 // 0055: LSHI 8, R13    <- line 42: CALL UpPressed
+0010_1101_0111_0111 // 0056: ORI 119, R13    <- line 42: CALL UpPressed
+0100_1110_1000_1101 // 0057: JAL R14, R13    <- line 42: CALL UpPressed
+1101_1101_0000_0000 // 0058: MOVI 0, R13    <- line 44: CALL update_xy_positions
+1000_1101_0000_1000 // 0059: LSHI 8, R13    <- line 44: CALL update_xy_positions
+0010_1101_0100_1110 // 0060: ORI 78, R13    <- line 44: CALL update_xy_positions
+0100_1110_1000_1101 // 0061: JAL R14, R13    <- line 44: CALL update_xy_positions
+0000_0000_0000_0000 // 0062: WAIT    <- line 45: RET
+0100_1110_0000_1111 // 0063: LOAD R14, R15    <- line 45: RET
+0101_1111_0000_0001 // 0064: ADDI 1, R15    <- line 45: RET
+0000_0000_0000_0000 // 0065: WAIT    <- line 45: RET
+0100_1110_1100_1110 // 0066: JCOND UC, R14    <- line 45: RET
+1001_1111_0000_0001 // 0067: SUBI 1, R15    <- line 47: load_glyph_state:
+0100_1110_0100_1111 // 0068: STOR R14, R15    <- line 47: load_glyph_state:
+1101_0000_1100_1000 // 0069: MOVI 200, R0    <- line 48: MOVI 200, R0 // Load the address of the glyph state into R0
+0100_0001_0000_0000 // 0070: LOAD R1, R0    <- line 49: LOAD R1, R0  // Load the Xpos from memory into R1
+0101_0000_0000_0001 // 0071: ADDI 1, R0    <- line 50: ADDI 1, R0   // Move to the next memory location
+0100_0010_0000_0000 // 0072: LOAD R2, R0    <- line 51: LOAD R2, R0  // Load the Ypos from memory into R2
+0000_0000_0000_0000 // 0073: WAIT    <- line 52: RET
+0100_1110_0000_1111 // 0074: LOAD R14, R15    <- line 52: RET
+0101_1111_0000_0001 // 0075: ADDI 1, R15    <- line 52: RET
+0000_0000_0000_0000 // 0076: WAIT    <- line 52: RET
+0100_1110_1100_1110 // 0077: JCOND UC, R14    <- line 52: RET
+1001_1111_0000_0001 // 0078: SUBI 1, R15    <- line 54: update_xy_positions:
+0100_1110_0100_1111 // 0079: STOR R14, R15    <- line 54: update_xy_positions:
+0100_0010_0100_0000 // 0080: STOR R2, R0    <- line 56: STOR R2, R0 // Store the updated Ypos back to memory
+1001_0000_0000_0001 // 0081: SUBI 1, R0    <- line 57: SUBI 1, R0   // Move back to the Xpos memory location
+0100_0001_0100_0000 // 0082: STOR R1, R0    <- line 58: STOR R1, R0 // Store the updated Xpos back to memory
+0000_0000_0000_0000 // 0083: WAIT    <- line 59: RET
+0100_1110_0000_1111 // 0084: LOAD R14, R15    <- line 59: RET
+0101_1111_0000_0001 // 0085: ADDI 1, R15    <- line 59: RET
+0000_0000_0000_0000 // 0086: WAIT    <- line 59: RET
+0100_1110_1100_1110 // 0087: JCOND UC, R14    <- line 59: RET
+1001_1111_0000_0001 // 0088: SUBI 1, R15    <- line 61: ButtonPressed:
+0100_1110_0100_1111 // 0089: STOR R14, R15    <- line 61: ButtonPressed:
+0000_0000_0000_0000 // 0090: WAIT    <- line 62: RET // Nothing to do yet
+0100_1110_0000_1111 // 0091: LOAD R14, R15    <- line 62: RET // Nothing to do yet
+0101_1111_0000_0001 // 0092: ADDI 1, R15    <- line 62: RET // Nothing to do yet
+0000_0000_0000_0000 // 0093: WAIT    <- line 62: RET // Nothing to do yet
+0100_1110_1100_1110 // 0094: JCOND UC, R14    <- line 62: RET // Nothing to do yet
+1001_1111_0000_0001 // 0095: SUBI 1, R15    <- line 64: RightPressed:
+0100_1110_0100_1111 // 0096: STOR R14, R15    <- line 64: RightPressed:
+0101_0001_0000_0001 // 0097: ADDI 1, R1    <- line 65: ADDI 1, R1   // Increment Xpos by 1
+0000_0000_0000_0000 // 0098: WAIT    <- line 66: RET
+0100_1110_0000_1111 // 0099: LOAD R14, R15    <- line 66: RET
+0101_1111_0000_0001 // 0100: ADDI 1, R15    <- line 66: RET
+0000_0000_0000_0000 // 0101: WAIT    <- line 66: RET
+0100_1110_1100_1110 // 0102: JCOND UC, R14    <- line 66: RET
+1001_1111_0000_0001 // 0103: SUBI 1, R15    <- line 68: LeftPressed:
+0100_1110_0100_1111 // 0104: STOR R14, R15    <- line 68: LeftPressed:
+1001_0001_0000_0001 // 0105: SUBI 1, R1    <- line 69: SUBI 1, R1   // Decrement Xpos by 1
+0000_0000_0000_0000 // 0106: WAIT    <- line 70: RET
+0100_1110_0000_1111 // 0107: LOAD R14, R15    <- line 70: RET
+0101_1111_0000_0001 // 0108: ADDI 1, R15    <- line 70: RET
+0000_0000_0000_0000 // 0109: WAIT    <- line 70: RET
+0100_1110_1100_1110 // 0110: JCOND UC, R14    <- line 70: RET
+1001_1111_0000_0001 // 0111: SUBI 1, R15    <- line 72: DownPressed:
+0100_1110_0100_1111 // 0112: STOR R14, R15    <- line 72: DownPressed:
+0101_0010_0000_0001 // 0113: ADDI 1, R2    <- line 73: ADDI 1, R2   // Increment Ypos by 1
+0000_0000_0000_0000 // 0114: WAIT    <- line 74: RET
+0100_1110_0000_1111 // 0115: LOAD R14, R15    <- line 74: RET
+0101_1111_0000_0001 // 0116: ADDI 1, R15    <- line 74: RET
+0000_0000_0000_0000 // 0117: WAIT    <- line 74: RET
+0100_1110_1100_1110 // 0118: JCOND UC, R14    <- line 74: RET
+1001_1111_0000_0001 // 0119: SUBI 1, R15    <- line 76: UpPressed:
+0100_1110_0100_1111 // 0120: STOR R14, R15    <- line 76: UpPressed:
+1001_0010_0000_0001 // 0121: SUBI 1, R2    <- line 77: SUBI 1, R2   // Decrement Ypos by 1
+0000_0000_0000_0000 // 0122: WAIT    <- line 78: RET
+0100_1110_0000_1111 // 0123: LOAD R14, R15    <- line 78: RET
+0101_1111_0000_0001 // 0124: ADDI 1, R15    <- line 78: RET
+0000_0000_0000_0000 // 0125: WAIT    <- line 78: RET
+0100_1110_1100_1110 // 0126: JCOND UC, R14    <- line 78: RET

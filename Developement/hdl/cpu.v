@@ -2,7 +2,7 @@
 module cpu #(
     parameter ADDR_WIDTH = 16,
     parameter DATA_WIDTH = 16,
-    parameter MEM_FILE   = "../../TestPrograms/Test_Glyph_Renderer_cleaned.mem"
+    parameter MEM_FILE   = "../../TestPrograms/Test_Glyph_Controlled_cleaned.mem"
 )(
 	 // CPU Inputs
 	 input wire CLOCK_50,
@@ -31,6 +31,7 @@ module cpu #(
     output wire [7:0] VGA_G,
     output wire [7:0] VGA_B
 );
+
 	wire clk;
 	assign clk = CLOCK_50;
 
@@ -305,5 +306,11 @@ module cpu #(
 		assign VGA_R = rgb[23:16];
 		assign VGA_G = rgb[15:8];
 		assign VGA_B = rgb[7:0];
+		
+	assign LEDR[0] = AtariControllerState[0];
+	assign LEDR[1] = AtariControllerState[1];
+	assign LEDR[2] = AtariControllerState[2];
+	assign LEDR[3] = AtariControllerState[3];
+	assign LEDR[4] = AtariControllerState[4];
 
 endmodule
