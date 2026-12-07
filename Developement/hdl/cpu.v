@@ -2,7 +2,7 @@
 module cpu #(
     parameter ADDR_WIDTH = 16,
     parameter DATA_WIDTH = 16,
-    parameter MEM_FILE   = "../../TestPrograms/Test_Glyph_Renderer_cleaned.mem"
+    parameter MEM_FILE   = "../../TestPrograms/Test_Glyph_moving.mem"
 )(
 	 // CPU Inputs
 	 input wire CLOCK_50,
@@ -249,7 +249,7 @@ module cpu #(
 	 glyph_renderer 
 	 #(
 	 .BULLET_COUNT(0),
-	 .ASTEROID_COUNT(0),
+	 .ASTEROID_COUNT(1),
 	 .OBJECT_BASE_ADDRESS(16'd200)
 	 )
 	 glypher 

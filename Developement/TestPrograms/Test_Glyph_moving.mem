@@ -1,18 +1,46 @@
-// All of the stuff below is program data that just moves the object in memory around. It is simple code.
-0000000000000000
-0000000000000000
-0000000000000000
-0100111011000111
+// Program begins at word 0. R0 points at the second object's X field,
+// and R1 holds its initial X coordinate of 500. Both objects below use
+// the same glyph; only the second object's X field is changed. The glyph moves at 2 pixels per frame. 
+@0
+1101000011001111 // MOVI 207, R0       ; second object X address (200 + 7)
+1101000100000001 // MOVI 1, R1
+1000000100001000 // LSHI 8, R1         ; R1 = 256
+0010000111110100 // ORI 244, R1        ; R1 = 500
+// Loop: wait for a frame, then calculate right - left from R12.
+1000000011110000 // FRAME              ; wait for the next frame pulse
+1000000010100000 // PERF               ; sample controller into R12
+0000001011011100 // MOV R12, R2        ; copy controller state
+0001001000000010 // ANDI 2, R2         ; isolate right (bit 1)
+1000001000000000 // LSHI 0, R2         ; right stays 0 or 2
+0000001111011100 // MOV R12, R3        ; copy controller state
+0001001100000100 // ANDI 4, R3         ; isolate left (bit 2)
+1000001100011111 // LSHI -1, R3        ; left becomes 0 or 2
+0000000101010010 // ADD R2, R1         ; R1 = X + right
+0000001110010001 // SUB R1, R3         ; current datapath: R3 = R1 - R3
+0000000111010011 // MOV R3, R1         ; retain updated X for next frame
+0100000101000000 // STOR R1, R0        ; write second object's X
+1100111011110100 // BCOND UC, -12      ; branch from word 16 to FRAME at 4
 
 @C8 // Address 200
 // Declaration of an object state in memory at address 200
-0000000010000000 // XPos = 256
-0000000010000000 // YPos = 256
+0000000010000000 // XPos = 128
+0000000010000000 // YPos = 128
 0000000000000000 // Rotation = 0
 0000000100000000 // GlyphAddress = 256
 0000000000000001 // Enable = 1
 0000000000000001 // Dx = 1
 0000000000000001 // Dy = 1
+
+// Declaration of a second glyph at a different place. 
+0000000111110100 // XPos = 500
+0000000110010000 // YPos = 400
+0000000000000000 // Rotation = 0
+0000000100000000 // GlyphAddress = 256
+0000000000000001 // Enable = 1
+0000000000000001 // Dx = 1
+0000000000000001 // Dy = 1
+
+// The program above updates this second object's X position once per frame.
 
 // RGB565
 @100 // Address 256

@@ -1,0 +1,43 @@
+// Atari controller seven-segment demo.
+// Copy this file's contents into top.v and select top as the Quartus
+// top-level entity. HEX0 displays 1=up, 2=right, 3=down, 4=left,
+// 5=button; it is blank when no input is pressed.
+// If multiple inputs are pressed, priority follows the order above.
+
+module top (
+    input  wire [35:0] GPIO_0,
+    output wire [6:0] HEX0
+);
+
+    wire [15:0] controller_state;
+    reg [3:0] digit;
+    wire [6:0] decoded_digit;
+
+    atari_controller atari (
+        .Up(GPIO_0[34]),
+        .Down(GPIO_0[32]),
+        .Left(GPIO_0[30]),
+        .Right(GPIO_0[28]),
+        .Button(GPIO_0[26]),
+        .AtariControllerState(controller_state)
+    );
+
+    // The controller module converts a pressed input to a high bit.
+    always @(*) begin
+        if      (controller_state[4]) digit = 4'd1; // Up
+        else if (controller_state[1]) digit = 4'd2; // Right
+        else if (controller_state[3]) digit = 4'd3; // Down
+        else if (controller_state[2]) digit = 4'd4; // Left
+        else if (controller_state[0]) digit = 4'd5; // Button
+        else                          digit = 4'd0;
+    end
+
+    HexTo7Seg decoder (
+        .hex_input(digit),
+        .segment_display(decoded_digit)
+    );
+
+    // Segments are active-low: all ones blanks the display.
+    assign HEX0 = (|controller_state[4:0]) ? decoded_digit : 7'b1111111;
+
+endmodule

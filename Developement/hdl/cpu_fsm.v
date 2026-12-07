@@ -394,7 +394,7 @@ module cpu_fsm (
                 PCEnable = 1'b1;
 					 
 					 // Select the immediate operand for immediate instructions.
-                ImmediateMutiplexorControl = ImmediateInstruction;
+                ImmediateMutiplexorControl = 1'b1;
 
                 // Pass the register indices to the datapath.
 					 AMultiplexorControl  = Instruction[11:8];
@@ -461,22 +461,18 @@ module cpu_fsm (
             // BRANCH: conditionally update the PC
             // ----------------------------------------------------
             BRANCH: begin
-                // Update the PC only if the decoded condition is satisfied.
-                PCEnable = ConditionMet;
-
-                // Select the branch-displacement path in the PC logic.
-                PCImmediateMultiplexorControl = 1'b1;
+                // Taken: add the displacement; otherwise advance to PC + 1.
+                PCEnable = 1'b1;
+                PCImmediateMultiplexorControl = ConditionMet;
             end
 				
 				// ----------------------------------------------------
             // JUMP: conditionally jump the PC.
             // ----------------------------------------------------
             JUMP: begin
-                // Jump to the PC only if the decoded condition is satisfied.
-                PCEnable = ConditionMet;
-					 
-                // Select the jump-displacement path in the PC logic.
-                PCTargetMultiplexorControl = 1'b1;
+                // Taken: select the target; otherwise advance to PC + 1.
+                PCEnable = 1'b1;
+                PCTargetMultiplexorControl = ConditionMet;
 					 BMultiplexorControl = Instruction[3:0];
 					 
             end
