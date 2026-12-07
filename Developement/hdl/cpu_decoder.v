@@ -10,7 +10,7 @@ module cpu_decoder (
 	 output reg			 Ctype,
 	 output reg			 CItype,
 	 output reg			 Ftype,
-	 output reg			 Wtype,
+	 output reg			 Ntype,
     output reg        Ptype
 );
 
@@ -29,7 +29,7 @@ always @(*) begin
 	 Ctype  = 1'b0;
 	 CItype = 1'b0;
 	 Ftype = 1'b0;
-	 Wtype = 1'b0;
+	 Ntype = 1'b0;
     Ptype = 1'b0;
 
 
@@ -105,10 +105,10 @@ always @(*) begin
 					 Ftype = 1'b1;
 					 
 				// =========================================
-            // WAIT-Type: Hold execution for one instruction
+            // NOP-Type: Hold execution for one instruction
             // =========================================
-				WAIT, NOP:
-					 Wtype = 1'b1;
+				NOP:
+					 Ntype = 1'b1;
 
             // =========================================
             // Other system instructions
@@ -130,7 +130,7 @@ always @(*) begin
 					 Ctype  = 1'b0;
 					 CItype = 1'b0;
 					 Ftype = 1'b0;
-					 Wtype = 1'b1;
+					 Ntype = 1'b0;
 
             end
 

@@ -74,7 +74,6 @@ module cpu #(
     wire PCEnable;
     wire PCImmediateMultiplexorControl;
 	 wire PCTargetMultiplexorControl;
-    wire InstructionRegisterEnable;
 	 wire InstructionRegisterMultiplexorControl;
 
     wire [1:0] ALUMultiplexorControl;
@@ -184,7 +183,6 @@ module cpu #(
 			.PCEnable(PCEnable),
 			.PCImmediateMultiplexorControl(PCImmediateMultiplexorControl),
 			.PCTargetMultiplexorControl(PCTargetMultiplexorControl),
-			.InstructionRegisterEnable(InstructionRegisterEnable),
 			.InstructionRegisterMultiplexorControl(InstructionRegisterMultiplexorControl),
 			.RegisterEnables(RegisterEnables),
 			.ImmediateMutiplexorControl(ImmediateMutiplexorControl),
@@ -284,7 +282,7 @@ module cpu #(
     always @(posedge clk or posedge reset) begin
         if (reset)
             InstructionRegister <= 16'b0;
-        else if (InstructionRegisterEnable)
+        else
             InstructionRegister <= BramReadValue;
     end
 	 

@@ -12,7 +12,6 @@ module cpu_fsm (
     output reg         PCTargetMultiplexorControl,		   // Selects PC jump
 	 
     // Instruction register control
-    output reg         InstructionRegisterEnable,   		// Enables the instruction register to capture memory data
     output reg         InstructionRegisterMultiplexorControl, // Selects which instruction source is used
 
     // Register file and datapath control
@@ -48,7 +47,7 @@ module cpu_fsm (
 	 wire CompareInstruction;
 	 wire CompareImmediateInstruction;
 	 wire FrameInstruction;
-	 wire WaitInstruction;
+	 wire NoOperationInstruction;
     wire PeripheralInstruction;
 
 	 // CurrentState stores the active state.
@@ -80,7 +79,7 @@ module cpu_fsm (
 		  .Ctype	 (CompareInstruction),
 		  .CItype (CompareImmediateInstruction),
 		  .Ftype (FrameInstruction),
-		  .Wtype (WaitInstruction),
+		  .Ntype (NoOperationInstruction),
           .Ptype (PeripheralInstruction)
     );
 
@@ -102,9 +101,9 @@ module cpu_fsm (
 	 localparam JUMP	  			= 4'd10; // Execute Jump instruction
 	 localparam JAL_1	  			= 4'd11; // Execute JAL_1 instruction
 	 localparam JAL_2	  			= 4'd12; // Execute JAL_2 instruction
-	 localparam HOLD	  	= 4'd13; // Hold Execution State
-	 localparam ADVANCE	= 4'd14; // Continue Execution State
-	 localparam PERF		= 4'd15; // Transfer controller value to register
+	 localparam HOLD	  			= 4'd13; // Hold Execution State
+	 localparam ADVANCE			= 4'd14; // Continue Execution State
+	 localparam PERF				= 4'd15; // Transfer controller value to register
 
     // ------------------------------------------------------------
     // Branch-condition evaluation
@@ -200,7 +199,7 @@ module cpu_fsm (
                           NextState = PERF;
 					 else if (FrameInstruction)
 						  NextState = HOLD;
-					 else if (WaitInstruction)
+					 else if (NoOperationInstruction)
 						  NextState = ADVANCE;
                 else
                     NextState = FETCH;  // Unsupported instruction
@@ -297,7 +296,6 @@ module cpu_fsm (
         PCEnable                            		= 1'b0;
         PCImmediateMultiplexorControl           = 1'b0;
 		  PCTargetMultiplexorControl					= 1'b0;
-        InstructionRegisterEnable          	 	= 1'b0;
         InstructionRegisterMultiplexorControl 	= 1'b0;
         RegisterEnables                      	= 16'b0;
         ImmediateMutiplexorControl           	= 1'b0;
@@ -434,11 +432,10 @@ module cpu_fsm (
 
                 // Control whether memory data or the saved instruction
                 // is presented to the instruction-decoding logic.
-                InstructionRegisterEnable = 1'b1;
 					 InstructionRegisterMultiplexorControl = 1'b1;
 
                 // Provide the registers involved in the load operation.
-					 AMultiplexorControl  = Instruction[11:0];
+					 AMultiplexorControl  = Instruction[11:8];
                 BMultiplexorControl = Instruction[3:0];
             end
 
@@ -494,7 +491,6 @@ module cpu_fsm (
 					 
 					 // Control whether memory data or the saved instruction
                 // is presented to the instruction-decoding logic.
-                InstructionRegisterEnable = 1'b1;
 					 InstructionRegisterMultiplexorControl = 1'b1;
 				end
 

@@ -1,11 +1,10 @@
 main:
 	FRAME
-	FRAME
-	FRAME 
 	CALL update_glyph_state
 	MOVI 0, R7
 	Jcond UC, R7
     RET
+	WAIT
 
 update_glyph_state:
 	Call load_glyph_state

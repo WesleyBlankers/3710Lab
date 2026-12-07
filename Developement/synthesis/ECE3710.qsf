@@ -195,7 +195,6 @@ set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/top.v.bak -section_id cpu
 set_global_assignment -name EDA_TEST_BENCH_FILE ../hdl/vga_controller.v -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../TestPrograms/Test_Glyph_Renderer.mem -section_id cpu_questaDebugger_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../simulation/cpu_questaDebugger_tb.v -section_id cpu_questaDebugger_tb
-set_global_assignment -name SOURCE_FILE ../TestPrograms/Test_Glyph_Renderer_cleaned.mem
 set_global_assignment -name VERILOG_FILE ../simulation/cpu_questaDebugger_tb.v
 set_global_assignment -name VERILOG_FILE ../hdl/vga_controller.v
 set_global_assignment -name VERILOG_FILE ../hdl/top.v

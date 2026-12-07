@@ -71,6 +71,7 @@ OPCODESMSB = {
     "DI": 0b0100, "EI": 0b0100, "EXCP": 0b0100, "RETX": 0b0100,
     "FRAME": 0b1000,
     "PERF": 0b1000,
+    "NOP":  0b0000,
 }
 
 # Opcode extension, bits 7-4 (immediate-type instructions have none)
@@ -91,6 +92,7 @@ OPCODESLSB = {
     "JCOND": 0b1100, "SCOND": 0b1101, "TBITI": 0b1110,
     "FRAME": 0b1111,
     "PERF": 0b1010,
+    "NOP":  0b1100,
 }
 
 COND_CODES = {
@@ -104,7 +106,7 @@ COND_CODES = {
 ALIASES = {"ALSH": "ASHU"}
 
 # Instruction groups by operand layout
-NO_OPERAND = {"WAIT", "DI", "EI", "RETX", "FRAME", "PERF"}
+NO_OPERAND = {"WAIT", "DI", "EI", "RETX", "FRAME", "PERF", "NOP"}
 REG_SRC_DEST = {  # OP Rsrc, Rdest  -> Rdest in bits 11-8, Rsrc in bits 3-0
     "ADD", "ADDU", "ADDC", "SUB", "SUBC", "MUL", "AND", "OR", "XOR",
     "MOV", "CMP", "LSH", "ASHU", "SNXB", "ZRXB",
@@ -491,7 +493,7 @@ def build_return(label_name, line, preserve):
 
     # Let any LOAD issued by the function body finish before we start popping.
     for _ in range(RET_PAD_BEFORE):
-        sequence.append((line, "WAIT"))
+        sequence.append((line, "NOP"))
 
     # Restore preserved registers (reverse order of the pushes).
     for register in reversed(preserve):
@@ -501,8 +503,10 @@ def build_return(label_name, line, preserve):
     # Restore return address and jump back to the caller.
     sequence.append((line, f"LOAD {LR}, {SP}"))
     sequence.append((line, f"ADDI 1, {SP}"))
+
     for _ in range(RET_PAD_AFTER):
-        sequence.append((line, "WAIT"))
+        sequence.append((line, "NOP"))
+
     sequence.append((line, f"JCOND UC, {LR}"))
 
     return sequence
