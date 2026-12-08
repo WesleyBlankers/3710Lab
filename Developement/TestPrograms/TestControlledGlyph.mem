@@ -18,9 +18,9 @@
 1000000010100000 // 0017: PERF    <- line 12: PERF // Get the current peripheral state
 0000001111011100 // 0018: MOV R12, R3    <- line 13: MOV R12, R3 // Store the peripheral state in R3
 0000010011011100 // 0019: MOV R12, R4    <- line 14: MOV R12, R4 // Store the peripheral state in R4
-0000010111011100 // 0020: MOV R12, R5    <- line 15: MOV R12, R5 // Store the peripheral state in R4
-0000011011011100 // 0021: MOV R12, R6    <- line 16: MOV R12, R6 // Store the peripheral state in R4
-0000011111011100 // 0022: MOV R12, R7    <- line 17: MOV R12, R7 // Store the peripheral state in R4
+0000010111011100 // 0020: MOV R12, R5    <- line 15: MOV R12, R5 // Store the peripheral state in R5
+0000011011011100 // 0021: MOV R12, R6    <- line 16: MOV R12, R6 // Store the peripheral state in R6
+0000011111011100 // 0022: MOV R12, R7    <- line 17: MOV R12, R7 // Store the peripheral state in R7
 0001001100000001 // 0023: ANDI 1, R3    <- line 20: ANDI 1, R3  // Button
 0001010000000010 // 0024: ANDI 2, R4    <- line 21: ANDI 2, R4  // Right
 0001010100000100 // 0025: ANDI 4, R5    <- line 22: ANDI 4, R5  // Left

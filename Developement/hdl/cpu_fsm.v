@@ -54,9 +54,6 @@ module cpu_fsm (
     // NextState is calculated by the combinational next-state logic.
     reg [3:0] CurrentState;
     reg [3:0] NextState;
-
-    // Indicates whether the current conditional branch should be taken.
-    reg ConditionMet;
 	 
     // Extract the opcode from the instruction fields.
     // This concatenation must match the instruction encoding
@@ -118,32 +115,36 @@ module cpu_fsm (
     //
     // Instruction[11:8] selects the branch condition.
     // Verify these condition definitions against the ISA specification.
-	 task EvaluateCondition;
-    input [3:0] Condition;
-    input [4:0] FlagRegister;
-    output reg  ConditionMet;
+		function automatic EvaluateCondition;
+			 input [3:0] Condition;
+			 input [4:0] Flags;
 
-    begin
-        case (Condition)
-            4'h0: ConditionMet =  FlagsRegister[1];                 		// EQ: Equal, Z = 1
-            4'h1: ConditionMet = ~FlagsRegister[1];                 		// NE: Not Equal, Z = 0
-            4'h2: ConditionMet =  FlagsRegister[4];                 		// CS: Carry Set, C = 1 
-            4'h3: ConditionMet = ~FlagsRegister[4];                 		// CC: Carry Clear, C = 0
-            4'h4: ConditionMet =  FlagsRegister[3];                 		// HI: Higher than, L = 1
-            4'h5: ConditionMet = ~FlagsRegister[3];                 		// LS: Lower than or Same as, L = 0
-            4'h6: ConditionMet =  FlagsRegister[0];                 		// GT: Greater than, N = 1
-            4'h7: ConditionMet = ~FlagsRegister[0];                 		// LE: Less than or Equal, N = 0
-            4'h8: ConditionMet =  FlagsRegister[2];                 		// FS: Flag Set, F = 1
-            4'h9: ConditionMet = ~FlagsRegister[2];                 		// FC: Flag Clear, F = 0
-            4'hA: ConditionMet = ~FlagsRegister[3] & ~FlagsRegister[1]; // LO: Lower than, L = 0 and Z = 0
-            4'hB: ConditionMet =  FlagsRegister[3] | FlagsRegister[1];  // HS: Higher than or Same as, L = 0 or Z = 1
-            4'hC: ConditionMet = ~FlagsRegister[0] & ~FlagsRegister[1]; // LT: Less than, N = 0 and Z = 0
-            4'hD: ConditionMet =  FlagsRegister[0] | FlagsRegister[1];  // GE: Greater than or Equal, N = 1 or Z = 1
-            4'hE: ConditionMet = 1'b1;                                  // UC: Unconditional Jump
-            default: ConditionMet = 1'b0;
-        endcase
-		end
-	 endtask
+			 begin
+				  case (Condition)
+						4'h0: EvaluateCondition =  Flags[1];
+						4'h1: EvaluateCondition = ~Flags[1];
+						4'h2: EvaluateCondition =  Flags[4];
+						4'h3: EvaluateCondition = ~Flags[4];
+						4'h4: EvaluateCondition =  Flags[3];
+						4'h5: EvaluateCondition = ~Flags[3];
+						4'h6: EvaluateCondition =  Flags[0];
+						4'h7: EvaluateCondition = ~Flags[0];
+						4'h8: EvaluateCondition =  Flags[2];
+						4'h9: EvaluateCondition = ~Flags[2];
+						4'hA: EvaluateCondition = ~Flags[3] & ~Flags[1];
+						4'hB: EvaluateCondition =  Flags[3] |  Flags[1];
+						4'hC: EvaluateCondition = ~Flags[0] & ~Flags[1];
+						4'hD: EvaluateCondition =  Flags[0] |  Flags[1];
+						4'hE: EvaluateCondition = 1'b1;
+						default: EvaluateCondition = 1'b0;
+				  endcase
+			 end
+		endfunction
+
+	// Indicates whether the current conditional branch should be taken.
+	wire ConditionMet;
+
+	assign ConditionMet = EvaluateCondition(Instruction[11:8], FlagsRegister);
 
     // ------------------------------------------------------------
     // State register
@@ -176,7 +177,6 @@ module cpu_fsm (
 
             // Identify the instruction class and choose its execution path.
             DECODE: begin
-				EvaluateCondition(Instruction[11:8], FlagsRegister, ConditionMet);
                 if (RegisterInstruction)
                     NextState = R_TYPE;
 					 else if (ImmediateInstruction)
@@ -196,7 +196,7 @@ module cpu_fsm (
 				    else if (JumpAndLinkInstruction)
 						  NextState = JAL_1;
 					 else if (PeripheralInstruction)
-                          NextState = PERF;
+                    NextState = PERF;
 					 else if (FrameInstruction)
 						  NextState = HOLD;
 					 else if (NoOperationInstruction)
@@ -370,7 +370,7 @@ module cpu_fsm (
             end
 				
             // ----------------------------------------------------
-            // C_TYPE: Compare operation
+            // C_TYPE: Compare Operation
             // ----------------------------------------------------
             C_TYPE: begin
                 // Advance the PC after executing the instruction.
@@ -392,7 +392,7 @@ module cpu_fsm (
                 PCEnable = 1'b1;
 					 
 					 // Select the immediate operand for immediate instructions.
-                ImmediateMutiplexorControl = ImmediateInstruction;
+                ImmediateMutiplexorControl = 1'b1;
 
                 // Pass the register indices to the datapath.
 					 AMultiplexorControl  = Instruction[11:8];
@@ -459,10 +459,10 @@ module cpu_fsm (
             // ----------------------------------------------------
             BRANCH: begin
                 // Update the PC only if the decoded condition is satisfied.
-                PCEnable = ConditionMet;
+                PCEnable = 1'b1;
 
                 // Select the branch-displacement path in the PC logic.
-                PCImmediateMultiplexorControl = 1'b1;
+                PCImmediateMultiplexorControl = ConditionMet;
             end
 				
 				// ----------------------------------------------------
@@ -470,10 +470,10 @@ module cpu_fsm (
             // ----------------------------------------------------
             JUMP: begin
                 // Jump to the PC only if the decoded condition is satisfied.
-                PCEnable = ConditionMet;
+                PCEnable = 1'b1;
 					 
                 // Select the jump-displacement path in the PC logic.
-                PCTargetMultiplexorControl = 1'b1;
+                PCTargetMultiplexorControl = ConditionMet;
 					 BMultiplexorControl = Instruction[3:0];
 					 
             end
@@ -533,4 +533,5 @@ module cpu_fsm (
             end
         endcase
     end
+	 
 endmodule

@@ -100,9 +100,14 @@ always @(*) begin
 				// =========================================
             // FRAME-Type: Hold execution until a new frame starts
             // =========================================
-				PERF: Ptype = 1'b1;
 				FRAME:
 					 Ftype = 1'b1;
+					 
+				// =========================================
+            // PERF-Type: Grab the current peripheral state and 
+            // =========================================
+			   PERF: 
+					 Ptype = 1'b1;
 					 
 				// =========================================
             // NOP-Type: Hold execution for one instruction
@@ -130,6 +135,7 @@ always @(*) begin
 					 Ctype  = 1'b0;
 					 CItype = 1'b0;
 					 Ftype = 1'b0;
+					 Ptype = 1'b0;
 					 Ntype = 1'b0;
 
             end

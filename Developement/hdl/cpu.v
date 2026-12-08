@@ -2,7 +2,7 @@
 module cpu #(
     parameter ADDR_WIDTH = 16,
     parameter DATA_WIDTH = 16,
-    parameter MEM_FILE   = "../../TestPrograms/Test_Glyph_Controlled_cleaned.mem"
+    parameter MEM_FILE   = "../../TestPrograms/TestControlledGlyph.mem"
 )(
 	 // CPU Inputs
 	 input wire CLOCK_50,
