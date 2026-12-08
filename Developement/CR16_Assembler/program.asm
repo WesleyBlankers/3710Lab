@@ -3,14 +3,17 @@
 // The game uses a simple memory layout to store the state of the ship, bullets, and asteroids.
 
 // Glyph Object Memory Layout:
-// Address 500: Glyph ID (2 bytes) {0 = empty, 1 = ship, 2 = bullet, 3 = asteroidLarge, 4 = asteroidMedium, 5 = asteroidSmall, 6 = EOF}
+// Address 500: Glyph ID (2 bytes) {0 = empty, 1 = ship, 2 = bullet, 3 = asteroidComplete, 4 = asteroidExploding1, 5 = asteroidExploding2, 6 = EOF}
 // Address 501: Xpos (2 bytes)
 // Address 502: Ypos (2 bytes)
 // Address 503: Glyph Address (2 bytes)
 
 main:
 	FRAME					// Hold execution until the next frame is being drawn.
-	PERF					// Store the peripheral state in R12
+	MOVI 0, R9
+	MOVI 63,487, R8
+    LOAD R9, R8
+
 	CALL update_game_objects
 							
 	MOVI 0, R7 
@@ -19,16 +22,17 @@ main:
 	WAIT
 
 // ====================================================================
-// Updates the ship's position and state based on the peripheral input.
+// Masks all the peripheral states into 5 registers.
 //
 // Parameters:
-//   R12: Peripheral state (input from the user)
+//		R12: Peripheral state (input from the user)
 // Preservations:
-//	 R12
+//		-
+// Returns:
+//		R3, R4, R5, R6, R7
 // ====================================================================
-update_ship:
-	MOVI 500, R0				// Load the address of the ship state into R0
-	CALL retrieve_object_position	// Load the ship's current state from memory, loading the Xpos into R1 and Ypos into R2.
+mask_peripheral:
+	PERF					// Store the peripheral state in R12
 
 								// Mask the peripheral state to get the button states
 	MOV R12, R3					// Store the peripheral state in R3
@@ -41,27 +45,76 @@ update_ship:
 	ANDI 4, R5					// Left
 	ANDI 8, R6					// Down
 	ANDI 16, R7					// Up
+RET
 
-	// Check if the buttons are pressed and update the glyph state accordingly.
-	CMPI 1, R3 
-	Bcond NE, 5
-	CALL ButtonPressed
+// ====================================================================
+// Calls the corresponding action based on the peripheral input.
+//
+// Parameters:
+//		R3, R4, R5, R6, R7
+// Preservations:
+//		-
+// Returns:
+//		R0: Base Object Memory.
+// ====================================================================
+enact_peripheral:
 
-	CMPI 2, R4
-	Bcond NE, 5
-	CALL RightPressed
+    // Check whether the fire button was previously pressed.
+    MOVI 63,487, R8
+    LOAD R9, R8
 
-	CMPI 4, R5
-	Bcond NE, 5
-	CALL LeftPressed
+    // Save the current button state for the next frame.
+    STOR R3, R8
 
-	CMPI 8, R6
-	Bcond NE, 5
-	CALL DownPressed
+    // Only trigger when transitioning from released to pressed.
+    CMPI 0, R9
+    Bcond NE, button_done
 
-	CMPI 16, R7
-	Bcond NE, 5
-	CALL UpPressed
+    CMPI 1, R3
+    Bcond NE, button_done
+
+    CALL ButtonPressed
+
+// ====================================================================
+// Updates the ship's position and state based on the peripheral input.
+//
+// Parameters:
+//   R12: Peripheral state (input from the user)
+// Preservations:
+//	 R12
+// ====================================================================
+button_done:
+
+    // Directional controls remain level-triggered.
+    CMPI 2, R4
+    Bcond NE, 5
+    CALL RightPressed
+
+    CMPI 4, R5
+    Bcond NE, 5
+    CALL LeftPressed
+
+    CMPI 8, R6
+    Bcond NE, 5
+    CALL DownPressed
+
+    CMPI 16, R7
+    Bcond NE, 5
+    CALL UpPressed
+
+RET
+
+// ====================================================================
+// Updates the ship's position and state based on the peripheral input.
+//
+// Parameters:
+//   R12: Peripheral state (input from the user)
+// Preservations:
+//	 R12
+// ====================================================================
+update_ship:
+	MOVI 500, R0				    // Load the address of the ship state into R0
+	CALL retrieve_object_position	// Load the ship's current state from memory, loading the Xpos into R1 and Ypos into R2.
 
 	// Store the updated ship state back to memory
 	CALL update_object_position
@@ -79,10 +132,11 @@ update_ship:
 //	 -
 // ====================================================================
 retrieve_object_position:
+	ADDI 1, R0				// Move to the Xpos memory location
 	LOAD R1, R0				// Load the Xpos from memory into R1
 	ADDI 1, R0				// Move to the next memory location
 	LOAD R2, R0				// Load the Ypos from memory into R2
-	SUBI 1, R0				// Point to the Glyph ID of the object
+	SUBI 2, R0				// Point to the Glyph ID of the object
 	RET
 
 // ====================================================================
@@ -103,6 +157,7 @@ update_object_position:
 	STOR R2, R0				// Store the updated Ypos back to memory
 	SUBI 1, R0				// Move back to the Xpos memory location
 	STOR R1, R0				// Store the updated Xpos back to memory
+	SUBI 1, R0			// restore R0 to the object's base address
 	RET
 
 
@@ -144,7 +199,7 @@ spawn_bullet [R0, R1, R2]:
 	MOVI 2, R10				  // Set the object type to bullet (2)
 	CALL set_glyph_id
 
-	ADDI 36, R2				  // Update the bullet Ypos to be above the ship's Ypos by 36 pixels
+	SUBI 36, R2				  // Update the bullet Ypos to be above the ship's Ypos by 36 pixels
 	CALL update_object_position
 
 	MOVI 3500, R10			  // Store the bullet glyph into the object state
@@ -230,27 +285,31 @@ get_glyph_id:
 //		-
 // ====================================================================
 update_game_objects [R0]:
+	CALL mask_peripheral
+	CALL enact_peripheral
 	CALL update_ship		// Updates the game objects.
+
+	NOP
 
 	ADDI 4, R0				// Increment the pointer to the next object.
 	CALL get_glyph_id
 
 	CMPI 0, R9
-	Bcond EQ, 13			// If at the end of the glyph memory layout, terminate updates.
+	Bcond EQ, 14			// If at the end of the glyph memory layout, terminate updates.
 
 	CMPI 2, R9
-	Bcond EQ, 5				
+	Bcond NE, 5				
 	CALL update_bullets		// If the current object is a bullet, update the bullet.
 
 	CMPI 3, R9
-	Bcond EQ, 5
+	Bcond NE, 5
 	CALL update_asteroids	// If the current object is a asteroid, update the asteroid.
 
-	Bcond UC, -19
+	Bcond UC, -20
+
+	NOP
 
 	RET
-
-
 
 // ====================================================================
 // Updates the bullets.

@@ -3,7 +3,7 @@ module datapath(
     input  wire [3:0]  selectB,
 
     input  wire [15:0] RegisterEnables,
-    input  wire        ImmediateMutiplexorControl,
+    input  wire        ImmediateMultiplexorControl,
 	 input  wire		  FlagsRegisterEnable,
 	 input  wire [1:0]  ALUMultiplexorControl,
 	 input  wire [15:0] PCOut,
@@ -19,7 +19,9 @@ module datapath(
     output wire [15:0] DebugR12,
 	 	 
     input  wire        clk,
-    input  wire        reset
+    input  wire        reset,
+	 
+	 input  wire [15:0] SignExtendControl
 );
 
 	`include "params.sv"
@@ -159,10 +161,33 @@ module datapath(
     // Immediate/Register Selection
     // ============================================================
 	 
-	 // Select immediate or register operand.
-    assign ALUA = selectedA;
-    assign ALUB = ImmediateMutiplexorControl ? Immediate : selectedB;
-	 assign Cin = FlagsRegister[4];
+		reg [15:0] ExtendedImmediate;
+
+		always @(*) begin
+			 case (SignExtendControl)
+
+				  // Zero extend 8-bit immediate
+				  5'd16:
+						ExtendedImmediate = {8'b0, Immediate};
+
+				  // Sign extend 8-bit immediate
+				  5'd8:
+						ExtendedImmediate = {{8{Immediate[7]}}, Immediate};
+
+				  // Sign extend 5-bit immediate
+				  5'd5:
+						ExtendedImmediate = {{11{Immediate[4]}}, Immediate[4:0]};
+
+				  default:
+						ExtendedImmediate = {8'b0, Immediate};
+			 endcase
+		end
+
+		// Select immediate or register operand.
+		assign ALUA = selectedA;
+		assign ALUB = ImmediateMultiplexorControl ? ExtendedImmediate : selectedB;
+
+		assign Cin = FlagsRegister[4];
 
     // ============================================================
     // ALU

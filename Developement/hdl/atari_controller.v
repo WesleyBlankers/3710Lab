@@ -42,6 +42,8 @@ module atari_controller
     output wire [15:0] AtariControllerState
 );
 
+
+
 assign AtariControllerState = {11'b0, ~Up, ~Down, ~Left, ~Right, ~Button};
 
 endmodule

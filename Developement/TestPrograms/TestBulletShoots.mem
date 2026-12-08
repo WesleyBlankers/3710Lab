@@ -3,7 +3,7 @@
 1000000010100000 // 0002: PERF    <- line 13: PERF					// Store the peripheral state in R12
 1101110100000001 // 0003: MOVI 1, R13    <- line 14: CALL updategameobjects
 1000110100001000 // 0004: LSHI 8, R13    <- line 14: CALL updategameobjects
-0010110101000100 // 0005: ORI 68, R13    <- line 14: CALL updategameobjects
+0010110101000110 // 0005: ORI 70, R13    <- line 14: CALL updategameobjects
 0100111010001101 // 0006: JAL R14, R13    <- line 14: CALL updategameobjects
 1101011100000000 // 0007: MOVI 0, R7    <- line 16: MOVI 0, R7
 0100111011000111 // 0008: Jcond UC, R7    <- line 17: Jcond UC, R7			// Loop back to the beginning of the main function to continuously update the game state.
@@ -12,9 +12,9 @@
 0000000000000000 // 0011: WAIT    <- line 11: main:
 1001111100000001 // 0012: SUBI 1, R15    <- line 29: updateship:
 0100111001001111 // 0013: STOR R14, R15    <- line 29: updateship:
-1101000000000001 // 0014: MOVI 1, R0    <- line 30: MOVI 500, R0				// Load the address of the ship state into R0
-1000000000001000 // 0015: LSHI 8, R0    <- line 30: MOVI 500, R0				// Load the address of the ship state into R0
-0010000011110100 // 0016: ORI 244, R0    <- line 30: MOVI 500, R0				// Load the address of the ship state into R0
+1101000000000001 // 0014: MOVI 1, R0    <- line 30: MOVI 500, R0				    // Load the address of the ship state into R0
+1000000000001000 // 0015: LSHI 8, R0    <- line 30: MOVI 500, R0				    // Load the address of the ship state into R0
+0010000011110100 // 0016: ORI 244, R0    <- line 30: MOVI 500, R0				    // Load the address of the ship state into R0
 1101110100000000 // 0017: MOVI 0, R13    <- line 31: CALL retrieveobjectposition	// Load the ship's current state from memory, loading the Xpos into R1 and Ypos into R2.
 1000110100001000 // 0018: LSHI 8, R13    <- line 31: CALL retrieveobjectposition	// Load the ship's current state from memory, loading the Xpos into R1 and Ypos into R2.
 0010110101000110 // 0019: ORI 70, R13    <- line 31: CALL retrieveobjectposition	// Load the ship's current state from memory, loading the Xpos into R1 and Ypos into R2.
@@ -33,35 +33,35 @@
 1100000100000101 // 0032: Bcond NE, 5    <- line 47: Bcond NE, 5
 1101110100000000 // 0033: MOVI 0, R13    <- line 48: CALL ButtonPressed
 1000110100001000 // 0034: LSHI 8, R13    <- line 48: CALL ButtonPressed
-0010110101011100 // 0035: ORI 92, R13    <- line 48: CALL ButtonPressed
+0010110101011110 // 0035: ORI 94, R13    <- line 48: CALL ButtonPressed
 0100111010001101 // 0036: JAL R14, R13    <- line 48: CALL ButtonPressed
 1011010000000010 // 0037: CMPI 2, R4    <- line 50: CMPI 2, R4
 1100000100000101 // 0038: Bcond NE, 5    <- line 51: Bcond NE, 5
 1101110100000000 // 0039: MOVI 0, R13    <- line 52: CALL RightPressed
 1000110100001000 // 0040: LSHI 8, R13    <- line 52: CALL RightPressed
-0010110110000011 // 0041: ORI 131, R13    <- line 52: CALL RightPressed
+0010110110000101 // 0041: ORI 133, R13    <- line 52: CALL RightPressed
 0100111010001101 // 0042: JAL R14, R13    <- line 52: CALL RightPressed
 1011010100000100 // 0043: CMPI 4, R5    <- line 54: CMPI 4, R5
 1100000100000101 // 0044: Bcond NE, 5    <- line 55: Bcond NE, 5
 1101110100000000 // 0045: MOVI 0, R13    <- line 56: CALL LeftPressed
 1000110100001000 // 0046: LSHI 8, R13    <- line 56: CALL LeftPressed
-0010110110011111 // 0047: ORI 159, R13    <- line 56: CALL LeftPressed
+0010110110100001 // 0047: ORI 161, R13    <- line 56: CALL LeftPressed
 0100111010001101 // 0048: JAL R14, R13    <- line 56: CALL LeftPressed
 1011011000001000 // 0049: CMPI 8, R6    <- line 58: CMPI 8, R6
 1100000100000101 // 0050: Bcond NE, 5    <- line 59: Bcond NE, 5
 1101110100000000 // 0051: MOVI 0, R13    <- line 60: CALL DownPressed
 1000110100001000 // 0052: LSHI 8, R13    <- line 60: CALL DownPressed
-0010110110111011 // 0053: ORI 187, R13    <- line 60: CALL DownPressed
+0010110110111101 // 0053: ORI 189, R13    <- line 60: CALL DownPressed
 0100111010001101 // 0054: JAL R14, R13    <- line 60: CALL DownPressed
 1011011100010000 // 0055: CMPI 16, R7    <- line 62: CMPI 16, R7
 1100000100000101 // 0056: Bcond NE, 5    <- line 63: Bcond NE, 5
 1101110100000000 // 0057: MOVI 0, R13    <- line 64: CALL UpPressed
 1000110100001000 // 0058: LSHI 8, R13    <- line 64: CALL UpPressed
-0010110111010111 // 0059: ORI 215, R13    <- line 64: CALL UpPressed
+0010110111011001 // 0059: ORI 217, R13    <- line 64: CALL UpPressed
 0100111010001101 // 0060: JAL R14, R13    <- line 64: CALL UpPressed
 1101110100000000 // 0061: MOVI 0, R13    <- line 67: CALL updateobjectposition
 1000110100001000 // 0062: LSHI 8, R13    <- line 67: CALL updateobjectposition
-0010110101010001 // 0063: ORI 81, R13    <- line 67: CALL updateobjectposition
+0010110101010010 // 0063: ORI 82, R13    <- line 67: CALL updateobjectposition
 0100111010001101 // 0064: JAL R14, R13    <- line 67: CALL updateobjectposition
 0000000011000000 // 0065: NOP    <- line 68: RET
 0100111000001111 // 0066: LOAD R14, R15    <- line 68: RET
@@ -70,317 +70,323 @@
 0100111011001110 // 0069: JCOND UC, R14    <- line 68: RET
 1001111100000001 // 0070: SUBI 1, R15    <- line 81: retrieveobjectposition:
 0100111001001111 // 0071: STOR R14, R15    <- line 81: retrieveobjectposition:
-0100000100000000 // 0072: LOAD R1, R0    <- line 82: LOAD R1, R0				// Load the Xpos from memory into R1
-0101000000000001 // 0073: ADDI 1, R0    <- line 83: ADDI 1, R0				// Move to the next memory location
-0100001000000000 // 0074: LOAD R2, R0    <- line 84: LOAD R2, R0				// Load the Ypos from memory into R2
-1001000000000001 // 0075: SUBI 1, R0    <- line 85: SUBI 1, R0				// Point to the Glyph ID of the object
-0000000011000000 // 0076: NOP    <- line 86: RET
-0100111000001111 // 0077: LOAD R14, R15    <- line 86: RET
-0101111100000001 // 0078: ADDI 1, R15    <- line 86: RET
-0000000011000000 // 0079: NOP    <- line 86: RET
-0100111011001110 // 0080: JCOND UC, R14    <- line 86: RET
-1001111100000001 // 0081: SUBI 1, R15    <- line 100: updateobjectposition:
-0100111001001111 // 0082: STOR R14, R15    <- line 100: updateobjectposition:
-0101000000000010 // 0083: ADDI 2, R0    <- line 102: ADDI 2, R0				// Point to Ypos of the object
-0100001001000000 // 0084: STOR R2, R0    <- line 103: STOR R2, R0				// Store the updated Ypos back to memory
-1001000000000001 // 0085: SUBI 1, R0    <- line 104: SUBI 1, R0				// Move back to the Xpos memory location
-0100000101000000 // 0086: STOR R1, R0    <- line 105: STOR R1, R0				// Store the updated Xpos back to memory
-0000000011000000 // 0087: NOP    <- line 106: RET
-0100111000001111 // 0088: LOAD R14, R15    <- line 106: RET
-0101111100000001 // 0089: ADDI 1, R15    <- line 106: RET
-0000000011000000 // 0090: NOP    <- line 106: RET
-0100111011001110 // 0091: JCOND UC, R14    <- line 106: RET
-1001111100000001 // 0092: SUBI 1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-0100111001001111 // 0093: STOR R14, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-1001111100000001 // 0094: SUBI 1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-0100000101001111 // 0095: STOR R1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-1001111100000001 // 0096: SUBI 1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-0100001001001111 // 0097: STOR R2, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-1001111100000001 // 0098: SUBI 1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-0100001101001111 // 0099: STOR R3, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-1001111100000001 // 0100: SUBI 1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-0100010001001111 // 0101: STOR R4, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-1001111100000001 // 0102: SUBI 1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-0100010101001111 // 0103: STOR R5, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-1001111100000001 // 0104: SUBI 1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-0100011001001111 // 0105: STOR R6, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-1001111100000001 // 0106: SUBI 1, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-0100011101001111 // 0107: STOR R7, R15    <- line 109: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
-1101110100000000 // 0108: MOVI 0, R13    <- line 110: CALL spawnbullet
-1000110100001000 // 0109: LSHI 8, R13    <- line 110: CALL spawnbullet
-0010110111110011 // 0110: ORI 243, R13    <- line 110: CALL spawnbullet
-0100111010001101 // 0111: JAL R14, R13    <- line 110: CALL spawnbullet
-0000000011000000 // 0112: NOP    <- line 111: RET
-0100011100001111 // 0113: LOAD R7, R15    <- line 111: RET
-0101111100000001 // 0114: ADDI 1, R15    <- line 111: RET
-0100011000001111 // 0115: LOAD R6, R15    <- line 111: RET
-0101111100000001 // 0116: ADDI 1, R15    <- line 111: RET
-0100010100001111 // 0117: LOAD R5, R15    <- line 111: RET
-0101111100000001 // 0118: ADDI 1, R15    <- line 111: RET
-0100010000001111 // 0119: LOAD R4, R15    <- line 111: RET
-0101111100000001 // 0120: ADDI 1, R15    <- line 111: RET
-0100001100001111 // 0121: LOAD R3, R15    <- line 111: RET
-0101111100000001 // 0122: ADDI 1, R15    <- line 111: RET
-0100001000001111 // 0123: LOAD R2, R15    <- line 111: RET
-0101111100000001 // 0124: ADDI 1, R15    <- line 111: RET
-0100000100001111 // 0125: LOAD R1, R15    <- line 111: RET
-0101111100000001 // 0126: ADDI 1, R15    <- line 111: RET
-0100111000001111 // 0127: LOAD R14, R15    <- line 111: RET
-0101111100000001 // 0128: ADDI 1, R15    <- line 111: RET
-0000000011000000 // 0129: NOP    <- line 111: RET
-0100111011001110 // 0130: JCOND UC, R14    <- line 111: RET
-1001111100000001 // 0131: SUBI 1, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-0100111001001111 // 0132: STOR R14, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0133: SUBI 1, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-0100001101001111 // 0134: STOR R3, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0135: SUBI 1, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-0100010001001111 // 0136: STOR R4, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0137: SUBI 1, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-0100010101001111 // 0138: STOR R5, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0139: SUBI 1, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-0100011001001111 // 0140: STOR R6, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0141: SUBI 1, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-0100011101001111 // 0142: STOR R7, R15    <- line 114: RightPressed [R3, R4, R5, R6, R7]:
-0101000100000001 // 0143: ADDI 1, R1    <- line 115: ADDI 1, R1				// Increment Xpos by 1
-0000000011000000 // 0144: NOP    <- line 116: RET
-0100011100001111 // 0145: LOAD R7, R15    <- line 116: RET
-0101111100000001 // 0146: ADDI 1, R15    <- line 116: RET
-0100011000001111 // 0147: LOAD R6, R15    <- line 116: RET
-0101111100000001 // 0148: ADDI 1, R15    <- line 116: RET
-0100010100001111 // 0149: LOAD R5, R15    <- line 116: RET
-0101111100000001 // 0150: ADDI 1, R15    <- line 116: RET
-0100010000001111 // 0151: LOAD R4, R15    <- line 116: RET
-0101111100000001 // 0152: ADDI 1, R15    <- line 116: RET
-0100001100001111 // 0153: LOAD R3, R15    <- line 116: RET
-0101111100000001 // 0154: ADDI 1, R15    <- line 116: RET
-0100111000001111 // 0155: LOAD R14, R15    <- line 116: RET
-0101111100000001 // 0156: ADDI 1, R15    <- line 116: RET
-0000000011000000 // 0157: NOP    <- line 116: RET
-0100111011001110 // 0158: JCOND UC, R14    <- line 116: RET
-1001111100000001 // 0159: SUBI 1, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-0100111001001111 // 0160: STOR R14, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0161: SUBI 1, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-0100001101001111 // 0162: STOR R3, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0163: SUBI 1, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-0100010001001111 // 0164: STOR R4, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0165: SUBI 1, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-0100010101001111 // 0166: STOR R5, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0167: SUBI 1, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-0100011001001111 // 0168: STOR R6, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0169: SUBI 1, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-0100011101001111 // 0170: STOR R7, R15    <- line 118: LeftPressed [R3, R4, R5, R6, R7]:
-1001000100000001 // 0171: SUBI 1, R1    <- line 119: SUBI 1, R1				// Decrement Xpos by 1
-0000000011000000 // 0172: NOP    <- line 120: RET
-0100011100001111 // 0173: LOAD R7, R15    <- line 120: RET
-0101111100000001 // 0174: ADDI 1, R15    <- line 120: RET
-0100011000001111 // 0175: LOAD R6, R15    <- line 120: RET
-0101111100000001 // 0176: ADDI 1, R15    <- line 120: RET
-0100010100001111 // 0177: LOAD R5, R15    <- line 120: RET
-0101111100000001 // 0178: ADDI 1, R15    <- line 120: RET
-0100010000001111 // 0179: LOAD R4, R15    <- line 120: RET
-0101111100000001 // 0180: ADDI 1, R15    <- line 120: RET
-0100001100001111 // 0181: LOAD R3, R15    <- line 120: RET
-0101111100000001 // 0182: ADDI 1, R15    <- line 120: RET
-0100111000001111 // 0183: LOAD R14, R15    <- line 120: RET
-0101111100000001 // 0184: ADDI 1, R15    <- line 120: RET
-0000000011000000 // 0185: NOP    <- line 120: RET
-0100111011001110 // 0186: JCOND UC, R14    <- line 120: RET
-1001111100000001 // 0187: SUBI 1, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-0100111001001111 // 0188: STOR R14, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0189: SUBI 1, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-0100001101001111 // 0190: STOR R3, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0191: SUBI 1, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-0100010001001111 // 0192: STOR R4, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0193: SUBI 1, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-0100010101001111 // 0194: STOR R5, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0195: SUBI 1, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-0100011001001111 // 0196: STOR R6, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0197: SUBI 1, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-0100011101001111 // 0198: STOR R7, R15    <- line 122: DownPressed [R3, R4, R5, R6, R7]:
-0101001000000001 // 0199: ADDI 1, R2    <- line 123: ADDI 1, R2				// Increment Ypos by 1
-0000000011000000 // 0200: NOP    <- line 124: RET
-0100011100001111 // 0201: LOAD R7, R15    <- line 124: RET
-0101111100000001 // 0202: ADDI 1, R15    <- line 124: RET
-0100011000001111 // 0203: LOAD R6, R15    <- line 124: RET
-0101111100000001 // 0204: ADDI 1, R15    <- line 124: RET
-0100010100001111 // 0205: LOAD R5, R15    <- line 124: RET
-0101111100000001 // 0206: ADDI 1, R15    <- line 124: RET
-0100010000001111 // 0207: LOAD R4, R15    <- line 124: RET
-0101111100000001 // 0208: ADDI 1, R15    <- line 124: RET
-0100001100001111 // 0209: LOAD R3, R15    <- line 124: RET
-0101111100000001 // 0210: ADDI 1, R15    <- line 124: RET
-0100111000001111 // 0211: LOAD R14, R15    <- line 124: RET
-0101111100000001 // 0212: ADDI 1, R15    <- line 124: RET
-0000000011000000 // 0213: NOP    <- line 124: RET
-0100111011001110 // 0214: JCOND UC, R14    <- line 124: RET
-1001111100000001 // 0215: SUBI 1, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-0100111001001111 // 0216: STOR R14, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0217: SUBI 1, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-0100001101001111 // 0218: STOR R3, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0219: SUBI 1, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-0100010001001111 // 0220: STOR R4, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0221: SUBI 1, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-0100010101001111 // 0222: STOR R5, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0223: SUBI 1, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-0100011001001111 // 0224: STOR R6, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-1001111100000001 // 0225: SUBI 1, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-0100011101001111 // 0226: STOR R7, R15    <- line 126: UpPressed [R3, R4, R5, R6, R7]:
-1001001000000001 // 0227: SUBI 1, R2    <- line 127: SUBI 1, R2				// Decrement Ypos by 1
-0000000011000000 // 0228: NOP    <- line 128: RET
-0100011100001111 // 0229: LOAD R7, R15    <- line 128: RET
-0101111100000001 // 0230: ADDI 1, R15    <- line 128: RET
-0100011000001111 // 0231: LOAD R6, R15    <- line 128: RET
-0101111100000001 // 0232: ADDI 1, R15    <- line 128: RET
-0100010100001111 // 0233: LOAD R5, R15    <- line 128: RET
-0101111100000001 // 0234: ADDI 1, R15    <- line 128: RET
-0100010000001111 // 0235: LOAD R4, R15    <- line 128: RET
-0101111100000001 // 0236: ADDI 1, R15    <- line 128: RET
-0100001100001111 // 0237: LOAD R3, R15    <- line 128: RET
-0101111100000001 // 0238: ADDI 1, R15    <- line 128: RET
-0100111000001111 // 0239: LOAD R14, R15    <- line 128: RET
-0101111100000001 // 0240: ADDI 1, R15    <- line 128: RET
-0000000011000000 // 0241: NOP    <- line 128: RET
-0100111011001110 // 0242: JCOND UC, R14    <- line 128: RET
-1001111100000001 // 0243: SUBI 1, R15    <- line 142: spawnbullet [R0, R1, R2]:
-0100111001001111 // 0244: STOR R14, R15    <- line 142: spawnbullet [R0, R1, R2]:
-1001111100000001 // 0245: SUBI 1, R15    <- line 142: spawnbullet [R0, R1, R2]:
-0100000001001111 // 0246: STOR R0, R15    <- line 142: spawnbullet [R0, R1, R2]:
-1001111100000001 // 0247: SUBI 1, R15    <- line 142: spawnbullet [R0, R1, R2]:
-0100000101001111 // 0248: STOR R1, R15    <- line 142: spawnbullet [R0, R1, R2]:
-1001111100000001 // 0249: SUBI 1, R15    <- line 142: spawnbullet [R0, R1, R2]:
-0100001001001111 // 0250: STOR R2, R15    <- line 142: spawnbullet [R0, R1, R2]:
-1101110100000001 // 0251: MOVI 1, R13    <- line 143: CALL findfreeglyphslot // Find a free slot to store the bullet.
-1000110100001000 // 0252: LSHI 8, R13    <- line 143: CALL findfreeglyphslot // Find a free slot to store the bullet.
-0010110100011011 // 0253: ORI 27, R13    <- line 143: CALL findfreeglyphslot // Find a free slot to store the bullet.
-0100111010001101 // 0254: JAL R14, R13    <- line 143: CALL findfreeglyphslot // Find a free slot to store the bullet.
-1101101000000010 // 0255: MOVI 2, R10    <- line 144: MOVI 2, R10				  // Set the object type to bullet (2)
-1101110100000001 // 0256: MOVI 1, R13    <- line 145: CALL setglyphid
-1000110100001000 // 0257: LSHI 8, R13    <- line 145: CALL setglyphid
-0010110100101010 // 0258: ORI 42, R13    <- line 145: CALL setglyphid
-0100111010001101 // 0259: JAL R14, R13    <- line 145: CALL setglyphid
-0101001000100100 // 0260: ADDI 36, R2    <- line 147: ADDI 36, R2				  // Update the bullet Ypos to be above the ship's Ypos by 36 pixels
-1101110100000000 // 0261: MOVI 0, R13    <- line 148: CALL updateobjectposition
-1000110100001000 // 0262: LSHI 8, R13    <- line 148: CALL updateobjectposition
-0010110101010001 // 0263: ORI 81, R13    <- line 148: CALL updateobjectposition
-0100111010001101 // 0264: JAL R14, R13    <- line 148: CALL updateobjectposition
-1101101000001101 // 0265: MOVI 13, R10    <- line 150: MOVI 3500, R10			  // Store the bullet glyph into the object state
-1000101000001000 // 0266: LSHI 8, R10    <- line 150: MOVI 3500, R10			  // Store the bullet glyph into the object state
-0010101010101100 // 0267: ORI 172, R10    <- line 150: MOVI 3500, R10			  // Store the bullet glyph into the object state
-1101110100000001 // 0268: MOVI 1, R13    <- line 151: CALL setglyphaddress
-1000110100001000 // 0269: LSHI 8, R13    <- line 151: CALL setglyphaddress
-0010110100110010 // 0270: ORI 50, R13    <- line 151: CALL setglyphaddress
-0100111010001101 // 0271: JAL R14, R13    <- line 151: CALL setglyphaddress
-0000000011000000 // 0272: NOP    <- line 152: RET
-0100001000001111 // 0273: LOAD R2, R15    <- line 152: RET
-0101111100000001 // 0274: ADDI 1, R15    <- line 152: RET
-0100000100001111 // 0275: LOAD R1, R15    <- line 152: RET
-0101111100000001 // 0276: ADDI 1, R15    <- line 152: RET
-0100000000001111 // 0277: LOAD R0, R15    <- line 152: RET
-0101111100000001 // 0278: ADDI 1, R15    <- line 152: RET
-0100111000001111 // 0279: LOAD R14, R15    <- line 152: RET
-0101111100000001 // 0280: ADDI 1, R15    <- line 152: RET
-0000000011000000 // 0281: NOP    <- line 152: RET
-0100111011001110 // 0282: JCOND UC, R14    <- line 152: RET
-1001111100000001 // 0283: SUBI 1, R15    <- line 166: findfreeglyphslot:
-0100111001001111 // 0284: STOR R14, R15    <- line 166: findfreeglyphslot:
-1101000000000001 // 0285: MOVI 1, R0    <- line 167: MOVI 500, R0			 // Point to the base of the object memory layout
-1000000000001000 // 0286: LSHI 8, R0    <- line 167: MOVI 500, R0			 // Point to the base of the object memory layout
-0010000011110100 // 0287: ORI 244, R0    <- line 167: MOVI 500, R0			 // Point to the base of the object memory layout
-0100010100000000 // 0288: LOAD R5, R0    <- line 168: LOAD R5, R0				 // Load the current Glyph ID
-1011010100000000 // 0289: CMPI 0, R5    <- line 170: CMPI 0, R5				 // If Glyph ID == 0, we found an available slot.
-1100000000000011 // 0290: Bcond EQ, 3    <- line 171: Bcond EQ, 3
-0101000000000100 // 0291: ADDI 4, R0    <- line 172: ADDI 4, R0				 // Otherwise, advance to the next object.
-1100111011111100 // 0292: Bcond UC, -4    <- line 173: Bcond UC, -4			 // Repeat the search
-0000000011000000 // 0293: NOP    <- line 174: RET
-0100111000001111 // 0294: LOAD R14, R15    <- line 174: RET
-0101111100000001 // 0295: ADDI 1, R15    <- line 174: RET
-0000000011000000 // 0296: NOP    <- line 174: RET
-0100111011001110 // 0297: JCOND UC, R14    <- line 174: RET
-1001111100000001 // 0298: SUBI 1, R15    <- line 187: setglyphid:
-0100111001001111 // 0299: STOR R14, R15    <- line 187: setglyphid:
-0100101001000000 // 0300: STOR R10, R0    <- line 188: STOR R10, R0
-0000000011000000 // 0301: NOP    <- line 189: RET
-0100111000001111 // 0302: LOAD R14, R15    <- line 189: RET
-0101111100000001 // 0303: ADDI 1, R15    <- line 189: RET
-0000000011000000 // 0304: NOP    <- line 189: RET
-0100111011001110 // 0305: JCOND UC, R14    <- line 189: RET
-1001111100000001 // 0306: SUBI 1, R15    <- line 202: setglyphaddress:
-0100111001001111 // 0307: STOR R14, R15    <- line 202: setglyphaddress:
-0101000000000011 // 0308: ADDI 3, R0    <- line 203: ADDI 3, R0
-0100101001000000 // 0309: STOR R10, R0    <- line 204: STOR R10, R0
-1001000000000011 // 0310: SUBI 3, R0    <- line 205: SUBI 3, R0
-0000000011000000 // 0311: NOP    <- line 206: RET
-0100111000001111 // 0312: LOAD R14, R15    <- line 206: RET
-0101111100000001 // 0313: ADDI 1, R15    <- line 206: RET
-0000000011000000 // 0314: NOP    <- line 206: RET
-0100111011001110 // 0315: JCOND UC, R14    <- line 206: RET
-1001111100000001 // 0316: SUBI 1, R15    <- line 218: getglyphid:
-0100111001001111 // 0317: STOR R14, R15    <- line 218: getglyphid:
-0100100100000000 // 0318: LOAD R9, R0    <- line 219: LOAD R9, R0
-0000000011000000 // 0319: NOP    <- line 220: RET
-0100111000001111 // 0320: LOAD R14, R15    <- line 220: RET
-0101111100000001 // 0321: ADDI 1, R15    <- line 220: RET
-0000000011000000 // 0322: NOP    <- line 220: RET
-0100111011001110 // 0323: JCOND UC, R14    <- line 220: RET
-1001111100000001 // 0324: SUBI 1, R15    <- line 232: updategameobjects [R0]:
-0100111001001111 // 0325: STOR R14, R15    <- line 232: updategameobjects [R0]:
-1001111100000001 // 0326: SUBI 1, R15    <- line 232: updategameobjects [R0]:
-0100000001001111 // 0327: STOR R0, R15    <- line 232: updategameobjects [R0]:
-1101110100000000 // 0328: MOVI 0, R13    <- line 233: CALL updateship		// Updates the game objects.
-1000110100001000 // 0329: LSHI 8, R13    <- line 233: CALL updateship		// Updates the game objects.
-0010110100001100 // 0330: ORI 12, R13    <- line 233: CALL updateship		// Updates the game objects.
-0100111010001101 // 0331: JAL R14, R13    <- line 233: CALL updateship		// Updates the game objects.
-0101000000000100 // 0332: ADDI 4, R0    <- line 235: ADDI 4, R0				// Increment the pointer to the next object.
-1101110100000001 // 0333: MOVI 1, R13    <- line 236: CALL getglyphid
-1000110100001000 // 0334: LSHI 8, R13    <- line 236: CALL getglyphid
-0010110100111100 // 0335: ORI 60, R13    <- line 236: CALL getglyphid
-0100111010001101 // 0336: JAL R14, R13    <- line 236: CALL getglyphid
-1011100100000000 // 0337: CMPI 0, R9    <- line 238: CMPI 0, R9
-1100000000001101 // 0338: Bcond EQ, 13    <- line 239: Bcond EQ, 13			// If at the end of the glyph memory layout, terminate updates.
-1011100100000010 // 0339: CMPI 2, R9    <- line 241: CMPI 2, R9
-1100000000000101 // 0340: Bcond EQ, 5    <- line 242: Bcond EQ, 5
-1101110100000001 // 0341: MOVI 1, R13    <- line 243: CALL updatebullets		// If the current object is a bullet, update the bullet.
-1000110100001000 // 0342: LSHI 8, R13    <- line 243: CALL updatebullets		// If the current object is a bullet, update the bullet.
-0010110101100111 // 0343: ORI 103, R13    <- line 243: CALL updatebullets		// If the current object is a bullet, update the bullet.
-0100111010001101 // 0344: JAL R14, R13    <- line 243: CALL updatebullets		// If the current object is a bullet, update the bullet.
-1011100100000011 // 0345: CMPI 3, R9    <- line 245: CMPI 3, R9
-1100000000000101 // 0346: Bcond EQ, 5    <- line 246: Bcond EQ, 5
-1101110100000001 // 0347: MOVI 1, R13    <- line 247: CALL updateasteroids	// If the current object is a asteroid, update the asteroid.
-1000110100001000 // 0348: LSHI 8, R13    <- line 247: CALL updateasteroids	// If the current object is a asteroid, update the asteroid.
-0010110101110111 // 0349: ORI 119, R13    <- line 247: CALL updateasteroids	// If the current object is a asteroid, update the asteroid.
-0100111010001101 // 0350: JAL R14, R13    <- line 247: CALL updateasteroids	// If the current object is a asteroid, update the asteroid.
-1100111011101101 // 0351: Bcond UC, -19    <- line 249: Bcond UC, -19
-0000000011000000 // 0352: NOP    <- line 251: RET
-0100000000001111 // 0353: LOAD R0, R15    <- line 251: RET
-0101111100000001 // 0354: ADDI 1, R15    <- line 251: RET
-0100111000001111 // 0355: LOAD R14, R15    <- line 251: RET
-0101111100000001 // 0356: ADDI 1, R15    <- line 251: RET
-0000000011000000 // 0357: NOP    <- line 251: RET
-0100111011001110 // 0358: JCOND UC, R14    <- line 251: RET
-1001111100000001 // 0359: SUBI 1, R15    <- line 265: updatebullets:
-0100111001001111 // 0360: STOR R14, R15    <- line 265: updatebullets:
-1101110100000000 // 0361: MOVI 0, R13    <- line 266: CALL retrieveobjectposition
-1000110100001000 // 0362: LSHI 8, R13    <- line 266: CALL retrieveobjectposition
-0010110101000110 // 0363: ORI 70, R13    <- line 266: CALL retrieveobjectposition
-0100111010001101 // 0364: JAL R14, R13    <- line 266: CALL retrieveobjectposition
-1001001000000100 // 0365: SUBI 4, R2    <- line 267: SUBI 4, R2
-1101110100000000 // 0366: MOVI 0, R13    <- line 268: CALL updateobjectposition
-1000110100001000 // 0367: LSHI 8, R13    <- line 268: CALL updateobjectposition
-0010110101010001 // 0368: ORI 81, R13    <- line 268: CALL updateobjectposition
-0100111010001101 // 0369: JAL R14, R13    <- line 268: CALL updateobjectposition
-0000000011000000 // 0370: NOP    <- line 269: RET
-0100111000001111 // 0371: LOAD R14, R15    <- line 269: RET
-0101111100000001 // 0372: ADDI 1, R15    <- line 269: RET
-0000000011000000 // 0373: NOP    <- line 269: RET
-0100111011001110 // 0374: JCOND UC, R14    <- line 269: RET
-1001111100000001 // 0375: SUBI 1, R15    <- line 283: updateasteroids:
-0100111001001111 // 0376: STOR R14, R15    <- line 283: updateasteroids:
-0000000011000000 // 0377: NOP    <- line 284: NOP
-0000000011000000 // 0378: NOP    <- line 285: RET
-0100111000001111 // 0379: LOAD R14, R15    <- line 285: RET
-0101111100000001 // 0380: ADDI 1, R15    <- line 285: RET
-0000000011000000 // 0381: NOP    <- line 285: RET
-0100111011001110 // 0382: JCOND UC, R14    <- line 285: RET
+0101000000000001 // 0072: ADDI 1, R0    <- line 82: ADDI 1, R0				// Move to the Xpos memory location
+0100000100000000 // 0073: LOAD R1, R0    <- line 83: LOAD R1, R0				// Load the Xpos from memory into R1
+0101000000000001 // 0074: ADDI 1, R0    <- line 84: ADDI 1, R0				// Move to the next memory location
+0100001000000000 // 0075: LOAD R2, R0    <- line 85: LOAD R2, R0				// Load the Ypos from memory into R2
+1001000000000010 // 0076: SUBI 2, R0    <- line 86: SUBI 2, R0				// Point to the Glyph ID of the object
+0000000011000000 // 0077: NOP    <- line 87: RET
+0100111000001111 // 0078: LOAD R14, R15    <- line 87: RET
+0101111100000001 // 0079: ADDI 1, R15    <- line 87: RET
+0000000011000000 // 0080: NOP    <- line 87: RET
+0100111011001110 // 0081: JCOND UC, R14    <- line 87: RET
+1001111100000001 // 0082: SUBI 1, R15    <- line 101: updateobjectposition:
+0100111001001111 // 0083: STOR R14, R15    <- line 101: updateobjectposition:
+0101000000000010 // 0084: ADDI 2, R0    <- line 103: ADDI 2, R0				// Point to Ypos of the object
+0100001001000000 // 0085: STOR R2, R0    <- line 104: STOR R2, R0				// Store the updated Ypos back to memory
+1001000000000001 // 0086: SUBI 1, R0    <- line 105: SUBI 1, R0				// Move back to the Xpos memory location
+0100000101000000 // 0087: STOR R1, R0    <- line 106: STOR R1, R0				// Store the updated Xpos back to memory
+1001000000000001 // 0088: SUBI 1, R0    <- line 107: SUBI 1, R0			// restore R0 to the object's base address
+0000000011000000 // 0089: NOP    <- line 108: RET
+0100111000001111 // 0090: LOAD R14, R15    <- line 108: RET
+0101111100000001 // 0091: ADDI 1, R15    <- line 108: RET
+0000000011000000 // 0092: NOP    <- line 108: RET
+0100111011001110 // 0093: JCOND UC, R14    <- line 108: RET
+1001111100000001 // 0094: SUBI 1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+0100111001001111 // 0095: STOR R14, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+1001111100000001 // 0096: SUBI 1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+0100000101001111 // 0097: STOR R1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+1001111100000001 // 0098: SUBI 1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+0100001001001111 // 0099: STOR R2, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+1001111100000001 // 0100: SUBI 1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+0100001101001111 // 0101: STOR R3, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+1001111100000001 // 0102: SUBI 1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+0100010001001111 // 0103: STOR R4, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+1001111100000001 // 0104: SUBI 1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+0100010101001111 // 0105: STOR R5, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+1001111100000001 // 0106: SUBI 1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+0100011001001111 // 0107: STOR R6, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+1001111100000001 // 0108: SUBI 1, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+0100011101001111 // 0109: STOR R7, R15    <- line 111: ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+1101110100000000 // 0110: MOVI 0, R13    <- line 112: CALL spawnbullet
+1000110100001000 // 0111: LSHI 8, R13    <- line 112: CALL spawnbullet
+0010110111110101 // 0112: ORI 245, R13    <- line 112: CALL spawnbullet
+0100111010001101 // 0113: JAL R14, R13    <- line 112: CALL spawnbullet
+0000000011000000 // 0114: NOP    <- line 113: RET
+0100011100001111 // 0115: LOAD R7, R15    <- line 113: RET
+0101111100000001 // 0116: ADDI 1, R15    <- line 113: RET
+0100011000001111 // 0117: LOAD R6, R15    <- line 113: RET
+0101111100000001 // 0118: ADDI 1, R15    <- line 113: RET
+0100010100001111 // 0119: LOAD R5, R15    <- line 113: RET
+0101111100000001 // 0120: ADDI 1, R15    <- line 113: RET
+0100010000001111 // 0121: LOAD R4, R15    <- line 113: RET
+0101111100000001 // 0122: ADDI 1, R15    <- line 113: RET
+0100001100001111 // 0123: LOAD R3, R15    <- line 113: RET
+0101111100000001 // 0124: ADDI 1, R15    <- line 113: RET
+0100001000001111 // 0125: LOAD R2, R15    <- line 113: RET
+0101111100000001 // 0126: ADDI 1, R15    <- line 113: RET
+0100000100001111 // 0127: LOAD R1, R15    <- line 113: RET
+0101111100000001 // 0128: ADDI 1, R15    <- line 113: RET
+0100111000001111 // 0129: LOAD R14, R15    <- line 113: RET
+0101111100000001 // 0130: ADDI 1, R15    <- line 113: RET
+0000000011000000 // 0131: NOP    <- line 113: RET
+0100111011001110 // 0132: JCOND UC, R14    <- line 113: RET
+1001111100000001 // 0133: SUBI 1, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+0100111001001111 // 0134: STOR R14, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0135: SUBI 1, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+0100001101001111 // 0136: STOR R3, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0137: SUBI 1, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+0100010001001111 // 0138: STOR R4, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0139: SUBI 1, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+0100010101001111 // 0140: STOR R5, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0141: SUBI 1, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+0100011001001111 // 0142: STOR R6, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0143: SUBI 1, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+0100011101001111 // 0144: STOR R7, R15    <- line 116: RightPressed [R3, R4, R5, R6, R7]:
+0101000100000001 // 0145: ADDI 1, R1    <- line 117: ADDI 1, R1				// Increment Xpos by 1
+0000000011000000 // 0146: NOP    <- line 118: RET
+0100011100001111 // 0147: LOAD R7, R15    <- line 118: RET
+0101111100000001 // 0148: ADDI 1, R15    <- line 118: RET
+0100011000001111 // 0149: LOAD R6, R15    <- line 118: RET
+0101111100000001 // 0150: ADDI 1, R15    <- line 118: RET
+0100010100001111 // 0151: LOAD R5, R15    <- line 118: RET
+0101111100000001 // 0152: ADDI 1, R15    <- line 118: RET
+0100010000001111 // 0153: LOAD R4, R15    <- line 118: RET
+0101111100000001 // 0154: ADDI 1, R15    <- line 118: RET
+0100001100001111 // 0155: LOAD R3, R15    <- line 118: RET
+0101111100000001 // 0156: ADDI 1, R15    <- line 118: RET
+0100111000001111 // 0157: LOAD R14, R15    <- line 118: RET
+0101111100000001 // 0158: ADDI 1, R15    <- line 118: RET
+0000000011000000 // 0159: NOP    <- line 118: RET
+0100111011001110 // 0160: JCOND UC, R14    <- line 118: RET
+1001111100000001 // 0161: SUBI 1, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+0100111001001111 // 0162: STOR R14, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0163: SUBI 1, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+0100001101001111 // 0164: STOR R3, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0165: SUBI 1, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+0100010001001111 // 0166: STOR R4, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0167: SUBI 1, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+0100010101001111 // 0168: STOR R5, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0169: SUBI 1, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+0100011001001111 // 0170: STOR R6, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0171: SUBI 1, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+0100011101001111 // 0172: STOR R7, R15    <- line 120: LeftPressed [R3, R4, R5, R6, R7]:
+1001000100000001 // 0173: SUBI 1, R1    <- line 121: SUBI 1, R1				// Decrement Xpos by 1
+0000000011000000 // 0174: NOP    <- line 122: RET
+0100011100001111 // 0175: LOAD R7, R15    <- line 122: RET
+0101111100000001 // 0176: ADDI 1, R15    <- line 122: RET
+0100011000001111 // 0177: LOAD R6, R15    <- line 122: RET
+0101111100000001 // 0178: ADDI 1, R15    <- line 122: RET
+0100010100001111 // 0179: LOAD R5, R15    <- line 122: RET
+0101111100000001 // 0180: ADDI 1, R15    <- line 122: RET
+0100010000001111 // 0181: LOAD R4, R15    <- line 122: RET
+0101111100000001 // 0182: ADDI 1, R15    <- line 122: RET
+0100001100001111 // 0183: LOAD R3, R15    <- line 122: RET
+0101111100000001 // 0184: ADDI 1, R15    <- line 122: RET
+0100111000001111 // 0185: LOAD R14, R15    <- line 122: RET
+0101111100000001 // 0186: ADDI 1, R15    <- line 122: RET
+0000000011000000 // 0187: NOP    <- line 122: RET
+0100111011001110 // 0188: JCOND UC, R14    <- line 122: RET
+1001111100000001 // 0189: SUBI 1, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+0100111001001111 // 0190: STOR R14, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0191: SUBI 1, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+0100001101001111 // 0192: STOR R3, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0193: SUBI 1, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+0100010001001111 // 0194: STOR R4, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0195: SUBI 1, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+0100010101001111 // 0196: STOR R5, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0197: SUBI 1, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+0100011001001111 // 0198: STOR R6, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0199: SUBI 1, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+0100011101001111 // 0200: STOR R7, R15    <- line 124: DownPressed [R3, R4, R5, R6, R7]:
+0101001000000001 // 0201: ADDI 1, R2    <- line 125: ADDI 1, R2				// Increment Ypos by 1
+0000000011000000 // 0202: NOP    <- line 126: RET
+0100011100001111 // 0203: LOAD R7, R15    <- line 126: RET
+0101111100000001 // 0204: ADDI 1, R15    <- line 126: RET
+0100011000001111 // 0205: LOAD R6, R15    <- line 126: RET
+0101111100000001 // 0206: ADDI 1, R15    <- line 126: RET
+0100010100001111 // 0207: LOAD R5, R15    <- line 126: RET
+0101111100000001 // 0208: ADDI 1, R15    <- line 126: RET
+0100010000001111 // 0209: LOAD R4, R15    <- line 126: RET
+0101111100000001 // 0210: ADDI 1, R15    <- line 126: RET
+0100001100001111 // 0211: LOAD R3, R15    <- line 126: RET
+0101111100000001 // 0212: ADDI 1, R15    <- line 126: RET
+0100111000001111 // 0213: LOAD R14, R15    <- line 126: RET
+0101111100000001 // 0214: ADDI 1, R15    <- line 126: RET
+0000000011000000 // 0215: NOP    <- line 126: RET
+0100111011001110 // 0216: JCOND UC, R14    <- line 126: RET
+1001111100000001 // 0217: SUBI 1, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+0100111001001111 // 0218: STOR R14, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0219: SUBI 1, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+0100001101001111 // 0220: STOR R3, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0221: SUBI 1, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+0100010001001111 // 0222: STOR R4, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0223: SUBI 1, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+0100010101001111 // 0224: STOR R5, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0225: SUBI 1, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+0100011001001111 // 0226: STOR R6, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+1001111100000001 // 0227: SUBI 1, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+0100011101001111 // 0228: STOR R7, R15    <- line 128: UpPressed [R3, R4, R5, R6, R7]:
+1001001000000001 // 0229: SUBI 1, R2    <- line 129: SUBI 1, R2				// Decrement Ypos by 1
+0000000011000000 // 0230: NOP    <- line 130: RET
+0100011100001111 // 0231: LOAD R7, R15    <- line 130: RET
+0101111100000001 // 0232: ADDI 1, R15    <- line 130: RET
+0100011000001111 // 0233: LOAD R6, R15    <- line 130: RET
+0101111100000001 // 0234: ADDI 1, R15    <- line 130: RET
+0100010100001111 // 0235: LOAD R5, R15    <- line 130: RET
+0101111100000001 // 0236: ADDI 1, R15    <- line 130: RET
+0100010000001111 // 0237: LOAD R4, R15    <- line 130: RET
+0101111100000001 // 0238: ADDI 1, R15    <- line 130: RET
+0100001100001111 // 0239: LOAD R3, R15    <- line 130: RET
+0101111100000001 // 0240: ADDI 1, R15    <- line 130: RET
+0100111000001111 // 0241: LOAD R14, R15    <- line 130: RET
+0101111100000001 // 0242: ADDI 1, R15    <- line 130: RET
+0000000011000000 // 0243: NOP    <- line 130: RET
+0100111011001110 // 0244: JCOND UC, R14    <- line 130: RET
+1001111100000001 // 0245: SUBI 1, R15    <- line 144: spawnbullet [R0, R1, R2]:
+0100111001001111 // 0246: STOR R14, R15    <- line 144: spawnbullet [R0, R1, R2]:
+1001111100000001 // 0247: SUBI 1, R15    <- line 144: spawnbullet [R0, R1, R2]:
+0100000001001111 // 0248: STOR R0, R15    <- line 144: spawnbullet [R0, R1, R2]:
+1001111100000001 // 0249: SUBI 1, R15    <- line 144: spawnbullet [R0, R1, R2]:
+0100000101001111 // 0250: STOR R1, R15    <- line 144: spawnbullet [R0, R1, R2]:
+1001111100000001 // 0251: SUBI 1, R15    <- line 144: spawnbullet [R0, R1, R2]:
+0100001001001111 // 0252: STOR R2, R15    <- line 144: spawnbullet [R0, R1, R2]:
+1101110100000001 // 0253: MOVI 1, R13    <- line 145: CALL findfreeglyphslot // Find a free slot to store the bullet.
+1000110100001000 // 0254: LSHI 8, R13    <- line 145: CALL findfreeglyphslot // Find a free slot to store the bullet.
+0010110100011101 // 0255: ORI 29, R13    <- line 145: CALL findfreeglyphslot // Find a free slot to store the bullet.
+0100111010001101 // 0256: JAL R14, R13    <- line 145: CALL findfreeglyphslot // Find a free slot to store the bullet.
+1101101000000010 // 0257: MOVI 2, R10    <- line 146: MOVI 2, R10				  // Set the object type to bullet (2)
+1101110100000001 // 0258: MOVI 1, R13    <- line 147: CALL setglyphid
+1000110100001000 // 0259: LSHI 8, R13    <- line 147: CALL setglyphid
+0010110100101100 // 0260: ORI 44, R13    <- line 147: CALL setglyphid
+0100111010001101 // 0261: JAL R14, R13    <- line 147: CALL setglyphid
+1001001000100100 // 0262: SUBI 36, R2    <- line 149: SUBI 36, R2				  // Update the bullet Ypos to be above the ship's Ypos by 36 pixels
+1101110100000000 // 0263: MOVI 0, R13    <- line 150: CALL updateobjectposition
+1000110100001000 // 0264: LSHI 8, R13    <- line 150: CALL updateobjectposition
+0010110101010010 // 0265: ORI 82, R13    <- line 150: CALL updateobjectposition
+0100111010001101 // 0266: JAL R14, R13    <- line 150: CALL updateobjectposition
+1101101000001101 // 0267: MOVI 13, R10    <- line 152: MOVI 3500, R10			  // Store the bullet glyph into the object state
+1000101000001000 // 0268: LSHI 8, R10    <- line 152: MOVI 3500, R10			  // Store the bullet glyph into the object state
+0010101010101100 // 0269: ORI 172, R10    <- line 152: MOVI 3500, R10			  // Store the bullet glyph into the object state
+1101110100000001 // 0270: MOVI 1, R13    <- line 153: CALL setglyphaddress
+1000110100001000 // 0271: LSHI 8, R13    <- line 153: CALL setglyphaddress
+0010110100110100 // 0272: ORI 52, R13    <- line 153: CALL setglyphaddress
+0100111010001101 // 0273: JAL R14, R13    <- line 153: CALL setglyphaddress
+0000000011000000 // 0274: NOP    <- line 154: RET
+0100001000001111 // 0275: LOAD R2, R15    <- line 154: RET
+0101111100000001 // 0276: ADDI 1, R15    <- line 154: RET
+0100000100001111 // 0277: LOAD R1, R15    <- line 154: RET
+0101111100000001 // 0278: ADDI 1, R15    <- line 154: RET
+0100000000001111 // 0279: LOAD R0, R15    <- line 154: RET
+0101111100000001 // 0280: ADDI 1, R15    <- line 154: RET
+0100111000001111 // 0281: LOAD R14, R15    <- line 154: RET
+0101111100000001 // 0282: ADDI 1, R15    <- line 154: RET
+0000000011000000 // 0283: NOP    <- line 154: RET
+0100111011001110 // 0284: JCOND UC, R14    <- line 154: RET
+1001111100000001 // 0285: SUBI 1, R15    <- line 168: findfreeglyphslot:
+0100111001001111 // 0286: STOR R14, R15    <- line 168: findfreeglyphslot:
+1101000000000001 // 0287: MOVI 1, R0    <- line 169: MOVI 500, R0			 // Point to the base of the object memory layout
+1000000000001000 // 0288: LSHI 8, R0    <- line 169: MOVI 500, R0			 // Point to the base of the object memory layout
+0010000011110100 // 0289: ORI 244, R0    <- line 169: MOVI 500, R0			 // Point to the base of the object memory layout
+0100010100000000 // 0290: LOAD R5, R0    <- line 170: LOAD R5, R0				 // Load the current Glyph ID
+1011010100000000 // 0291: CMPI 0, R5    <- line 172: CMPI 0, R5				 // If Glyph ID == 0, we found an available slot.
+1100000000000011 // 0292: Bcond EQ, 3    <- line 173: Bcond EQ, 3
+0101000000000100 // 0293: ADDI 4, R0    <- line 174: ADDI 4, R0				 // Otherwise, advance to the next object.
+1100111011111100 // 0294: Bcond UC, -4    <- line 175: Bcond UC, -4			 // Repeat the search
+0000000011000000 // 0295: NOP    <- line 176: RET
+0100111000001111 // 0296: LOAD R14, R15    <- line 176: RET
+0101111100000001 // 0297: ADDI 1, R15    <- line 176: RET
+0000000011000000 // 0298: NOP    <- line 176: RET
+0100111011001110 // 0299: JCOND UC, R14    <- line 176: RET
+1001111100000001 // 0300: SUBI 1, R15    <- line 189: setglyphid:
+0100111001001111 // 0301: STOR R14, R15    <- line 189: setglyphid:
+0100101001000000 // 0302: STOR R10, R0    <- line 190: STOR R10, R0
+0000000011000000 // 0303: NOP    <- line 191: RET
+0100111000001111 // 0304: LOAD R14, R15    <- line 191: RET
+0101111100000001 // 0305: ADDI 1, R15    <- line 191: RET
+0000000011000000 // 0306: NOP    <- line 191: RET
+0100111011001110 // 0307: JCOND UC, R14    <- line 191: RET
+1001111100000001 // 0308: SUBI 1, R15    <- line 204: setglyphaddress:
+0100111001001111 // 0309: STOR R14, R15    <- line 204: setglyphaddress:
+0101000000000011 // 0310: ADDI 3, R0    <- line 205: ADDI 3, R0
+0100101001000000 // 0311: STOR R10, R0    <- line 206: STOR R10, R0
+1001000000000011 // 0312: SUBI 3, R0    <- line 207: SUBI 3, R0
+0000000011000000 // 0313: NOP    <- line 208: RET
+0100111000001111 // 0314: LOAD R14, R15    <- line 208: RET
+0101111100000001 // 0315: ADDI 1, R15    <- line 208: RET
+0000000011000000 // 0316: NOP    <- line 208: RET
+0100111011001110 // 0317: JCOND UC, R14    <- line 208: RET
+1001111100000001 // 0318: SUBI 1, R15    <- line 220: getglyphid:
+0100111001001111 // 0319: STOR R14, R15    <- line 220: getglyphid:
+0100100100000000 // 0320: LOAD R9, R0    <- line 221: LOAD R9, R0
+0000000011000000 // 0321: NOP    <- line 222: RET
+0100111000001111 // 0322: LOAD R14, R15    <- line 222: RET
+0101111100000001 // 0323: ADDI 1, R15    <- line 222: RET
+0000000011000000 // 0324: NOP    <- line 222: RET
+0100111011001110 // 0325: JCOND UC, R14    <- line 222: RET
+1001111100000001 // 0326: SUBI 1, R15    <- line 234: updategameobjects [R0]:
+0100111001001111 // 0327: STOR R14, R15    <- line 234: updategameobjects [R0]:
+1001111100000001 // 0328: SUBI 1, R15    <- line 234: updategameobjects [R0]:
+0100000001001111 // 0329: STOR R0, R15    <- line 234: updategameobjects [R0]:
+1101110100000000 // 0330: MOVI 0, R13    <- line 235: CALL updateship		// Updates the game objects.
+1000110100001000 // 0331: LSHI 8, R13    <- line 235: CALL updateship		// Updates the game objects.
+0010110100001100 // 0332: ORI 12, R13    <- line 235: CALL updateship		// Updates the game objects.
+0100111010001101 // 0333: JAL R14, R13    <- line 235: CALL updateship		// Updates the game objects.
+0000000011000000 // 0334: NOP    <- line 237: NOP
+0101000000000100 // 0335: ADDI 4, R0    <- line 239: ADDI 4, R0				// Increment the pointer to the next object.
+1101110100000001 // 0336: MOVI 1, R13    <- line 240: CALL getglyphid
+1000110100001000 // 0337: LSHI 8, R13    <- line 240: CALL getglyphid
+0010110100111110 // 0338: ORI 62, R13    <- line 240: CALL getglyphid
+0100111010001101 // 0339: JAL R14, R13    <- line 240: CALL getglyphid
+1011100100000000 // 0340: CMPI 0, R9    <- line 242: CMPI 0, R9
+1100000000001110 // 0341: Bcond EQ, 14    <- line 243: Bcond EQ, 14			// If at the end of the glyph memory layout, terminate updates.
+1011100100000010 // 0342: CMPI 2, R9    <- line 245: CMPI 2, R9
+1100000100000101 // 0343: Bcond NE, 5    <- line 246: Bcond NE, 5
+1101110100000001 // 0344: MOVI 1, R13    <- line 247: CALL updatebullets		// If the current object is a bullet, update the bullet.
+1000110100001000 // 0345: LSHI 8, R13    <- line 247: CALL updatebullets		// If the current object is a bullet, update the bullet.
+0010110101101011 // 0346: ORI 107, R13    <- line 247: CALL updatebullets		// If the current object is a bullet, update the bullet.
+0100111010001101 // 0347: JAL R14, R13    <- line 247: CALL updatebullets		// If the current object is a bullet, update the bullet.
+1011100100000011 // 0348: CMPI 3, R9    <- line 249: CMPI 3, R9
+1100000100000101 // 0349: Bcond NE, 5    <- line 250: Bcond NE, 5
+1101110100000001 // 0350: MOVI 1, R13    <- line 251: CALL updateasteroids	// If the current object is a asteroid, update the asteroid.
+1000110100001000 // 0351: LSHI 8, R13    <- line 251: CALL updateasteroids	// If the current object is a asteroid, update the asteroid.
+0010110101111011 // 0352: ORI 123, R13    <- line 251: CALL updateasteroids	// If the current object is a asteroid, update the asteroid.
+0100111010001101 // 0353: JAL R14, R13    <- line 251: CALL updateasteroids	// If the current object is a asteroid, update the asteroid.
+1100111011101100 // 0354: Bcond UC, -20    <- line 253: Bcond UC, -20
+0000000011000000 // 0355: NOP    <- line 255: NOP
+0000000011000000 // 0356: NOP    <- line 257: RET
+0100000000001111 // 0357: LOAD R0, R15    <- line 257: RET
+0101111100000001 // 0358: ADDI 1, R15    <- line 257: RET
+0100111000001111 // 0359: LOAD R14, R15    <- line 257: RET
+0101111100000001 // 0360: ADDI 1, R15    <- line 257: RET
+0000000011000000 // 0361: NOP    <- line 257: RET
+0100111011001110 // 0362: JCOND UC, R14    <- line 257: RET
+1001111100000001 // 0363: SUBI 1, R15    <- line 269: updatebullets:
+0100111001001111 // 0364: STOR R14, R15    <- line 269: updatebullets:
+1101110100000000 // 0365: MOVI 0, R13    <- line 270: CALL retrieveobjectposition
+1000110100001000 // 0366: LSHI 8, R13    <- line 270: CALL retrieveobjectposition
+0010110101000110 // 0367: ORI 70, R13    <- line 270: CALL retrieveobjectposition
+0100111010001101 // 0368: JAL R14, R13    <- line 270: CALL retrieveobjectposition
+1001001000000100 // 0369: SUBI 4, R2    <- line 271: SUBI 4, R2
+1101110100000000 // 0370: MOVI 0, R13    <- line 272: CALL updateobjectposition
+1000110100001000 // 0371: LSHI 8, R13    <- line 272: CALL updateobjectposition
+0010110101010010 // 0372: ORI 82, R13    <- line 272: CALL updateobjectposition
+0100111010001101 // 0373: JAL R14, R13    <- line 272: CALL updateobjectposition
+0000000011000000 // 0374: NOP    <- line 273: RET
+0100111000001111 // 0375: LOAD R14, R15    <- line 273: RET
+0101111100000001 // 0376: ADDI 1, R15    <- line 273: RET
+0000000011000000 // 0377: NOP    <- line 273: RET
+0100111011001110 // 0378: JCOND UC, R14    <- line 273: RET
+1001111100000001 // 0379: SUBI 1, R15    <- line 287: updateasteroids:
+0100111001001111 // 0380: STOR R14, R15    <- line 287: updateasteroids:
+0000000011000000 // 0381: NOP    <- line 288: NOP
+0000000011000000 // 0382: NOP    <- line 289: RET
+0100111000001111 // 0383: LOAD R14, R15    <- line 289: RET
+0101111100000001 // 0384: ADDI 1, R15    <- line 289: RET
+0000000011000000 // 0385: NOP    <- line 289: RET
+0100111011001110 // 0386: JCOND UC, R14    <- line 289: RET
+
+
 
 @1F4 // Address 500 (Object States)
 

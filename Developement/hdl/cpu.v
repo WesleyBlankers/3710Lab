@@ -2,7 +2,7 @@
 module cpu #(
     parameter ADDR_WIDTH = 16,
     parameter DATA_WIDTH = 16,
-    parameter MEM_FILE   = "../../TestPrograms/TestControlledGlyph.mem"
+    parameter MEM_FILE   = "../../TestPrograms/game.mem"
 )(
 	 // CPU Inputs
 	 input wire CLOCK_50,
@@ -77,10 +77,10 @@ module cpu #(
 	 wire InstructionRegisterMultiplexorControl;
 
     wire [1:0] ALUMultiplexorControl;
-    wire ImmediateMutiplexorControl;
+    wire ImmediateMultiplexorControl;
     wire LoadStoreMultiplexorControl;
     wire BramWriteEnable;
-	 
+	 wire [16:0] SignExtendControl;
 	 
 	 // ============================================================
 	 // VGA and Graphics Signals
@@ -151,7 +151,7 @@ module cpu #(
         .selectA(AMultiplexorControl),
         .selectB(BMultiplexorControl),
         .RegisterEnables(RegisterEnables),
-        .ImmediateMutiplexorControl(ImmediateMutiplexorControl),
+        .ImmediateMultiplexorControl(ImmediateMultiplexorControl),
         .ALUMultiplexorControl(ALUMultiplexorControl),
 		  .PCOut(PCOut),
         .BramReadValue(BramReadValue),
@@ -163,7 +163,8 @@ module cpu #(
         .Ra(Ra),
         .Rb(Rb),
         .clk(clk),
-        .reset(reset)
+        .reset(reset),
+		  .SignExtendControl(SignExtendControl)
     );
 
     // ============================================================
@@ -185,7 +186,7 @@ module cpu #(
 			.PCTargetMultiplexorControl(PCTargetMultiplexorControl),
 			.InstructionRegisterMultiplexorControl(InstructionRegisterMultiplexorControl),
 			.RegisterEnables(RegisterEnables),
-			.ImmediateMutiplexorControl(ImmediateMutiplexorControl),
+			.ImmediateMultiplexorControl(ImmediateMultiplexorControl),
 			.BramWriteEnable(BramWriteEnable),
 			.ALUMultiplexorControl(ALUMultiplexorControl),
 			.LoadStoreMultiplexorControl(LoadStoreMultiplexorControl),
@@ -193,7 +194,8 @@ module cpu #(
 			.AMultiplexorControl(AMultiplexorControl),
 			.BMultiplexorControl(BMultiplexorControl),
 			.Opcode(Opcode),
-			.Immediate(Immediate)
+			.Immediate(Immediate),
+			.SignExtendControl(SignExtendControl)
  );
 
     // ============================================================
@@ -247,9 +249,8 @@ module cpu #(
 
 	 glyph_renderer 
 	 #(
-	 .BULLET_COUNT(0),
-	 .ASTEROID_COUNT(0),
-	 .OBJECT_BASE_ADDRESS(16'd200)
+	 .OBJECT_COUNT(25),
+	 .OBJECT_BASE_ADDRESS(16'd2048)
 	 )
 	 glypher 
 	 (

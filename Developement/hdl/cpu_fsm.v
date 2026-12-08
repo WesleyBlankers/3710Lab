@@ -16,7 +16,7 @@ module cpu_fsm (
 
     // Register file and datapath control
     output reg  [15:0] RegisterEnables,              		// One-hot register write enables
-    output reg         ImmediateMutiplexorControl,   		// Selects immediate or register operand
+    output reg         ImmediateMultiplexorControl,   		// Selects immediate or register operand
     output reg  [1:0]  ALUMultiplexorControl,        		// Selects the appropriate ALU result/data source
 	 output reg			  FlagsRegisterEnable,					// Enables FlagRegister updates.
 
@@ -28,7 +28,8 @@ module cpu_fsm (
 	 output reg  [3:0]  AMultiplexorControl,    			   // Operand A Multiplexor Select
     output reg  [3:0]  BMultiplexorControl,    				// Operand B Multiplexor Select
     output wire [7:0]  Opcode,   								// Decoded operation code
-    output wire [7:0]  Immediate 								// Immediate value or branch displacement
+    output wire [7:0]  Immediate, 								// Immediate value or branch displacement
+	 output wire [16:0] SignExtendControl
 );
 
     // ------------------------------------------------------------
@@ -77,7 +78,8 @@ module cpu_fsm (
 		  .CItype (CompareImmediateInstruction),
 		  .Ftype (FrameInstruction),
 		  .Ntype (NoOperationInstruction),
-          .Ptype (PeripheralInstruction)
+        .Ptype (PeripheralInstruction),
+		  .SignExtendControl(SignExtendControl)
     );
 
     // ------------------------------------------------------------
@@ -298,7 +300,7 @@ module cpu_fsm (
 		  PCTargetMultiplexorControl					= 1'b0;
         InstructionRegisterMultiplexorControl 	= 1'b0;
         RegisterEnables                      	= 16'b0;
-        ImmediateMutiplexorControl           	= 1'b0;
+        ImmediateMultiplexorControl           	= 1'b0;
         BramWriteEnable                      	= 1'b0;
         ALUMultiplexorControl                	= 2'd0;
         LoadStoreMultiplexorControl          	= 1'b0;
@@ -360,7 +362,7 @@ module cpu_fsm (
                 RegisterEnables = 16'b1 << Instruction[11:8];
 
                 // Select the immediate operand for immediate instructions.
-                ImmediateMutiplexorControl = ImmediateInstruction;
+                ImmediateMultiplexorControl = ImmediateInstruction;
 
                 // Pass the register indices to the datapath.
 					 AMultiplexorControl  = Instruction[11:8];
@@ -392,7 +394,7 @@ module cpu_fsm (
                 PCEnable = 1'b1;
 					 
 					 // Select the immediate operand for immediate instructions.
-                ImmediateMutiplexorControl = 1'b1;
+                ImmediateMultiplexorControl = 1'b1;
 
                 // Pass the register indices to the datapath.
 					 AMultiplexorControl  = Instruction[11:8];

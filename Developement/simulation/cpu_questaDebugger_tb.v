@@ -22,7 +22,7 @@ module cpu_questaDebugger_tb;
     cpu #(
         .ADDR_WIDTH(16),
         .DATA_WIDTH(16),
-        .MEM_FILE("../../../TestPrograms/TestControlledGlyph.mem")
+        .MEM_FILE("../../../TestPrograms/TestBulletShoots.mem")
     ) uut (
         .CLOCK_50(clk),
         .SW(10'b0),                 // Tie unused switches low

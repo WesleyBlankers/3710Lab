@@ -11,7 +11,8 @@ module cpu_decoder (
 	 output reg			 CItype,
 	 output reg			 Ftype,
 	 output reg			 Ntype,
-    output reg        Ptype
+    output reg        Ptype,
+	 output reg	 [16:0] SignExtendControl
 );
 
 `include "params.sv"
@@ -31,7 +32,7 @@ always @(*) begin
 	 Ftype = 1'b0;
 	 Ntype = 1'b0;
     Ptype = 1'b0;
-
+	 SignExtendControl = 1'd0;
 
         casex (Opcode)
 
@@ -137,10 +138,28 @@ always @(*) begin
 					 Ftype = 1'b0;
 					 Ptype = 1'b0;
 					 Ntype = 1'b0;
-
             end
 
         endcase
+		  
+		casex (Opcode)
+				
+				// Zero Extend
+				ANDI, ORI, XORI, MOVI:
+					 SignExtendControl = 5'd16;
+
+				// Sign Extend 8 bits
+				ADDI, ADDUI, ADDCI, MULI, SUBI, SUBCI:
+					 SignExtendControl = 5'd8;
+
+				// Sign Extend 5 bits
+				LSHI, ASHUI:
+					 SignExtendControl = 5'd5;
+
+				default:
+					 SignExtendControl = 5'd16;
+
+		endcase
 
 end
 
