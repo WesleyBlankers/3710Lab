@@ -5,7 +5,8 @@ glyphpack.py - RGB565 quantizer + 16-bit memory packer for a 16-bit CPU.
 Takes square PNGs, quantizes opaque pixels to RGB565 (1 word = 1 pixel),
 and writes:
 
-  <glyph>.mem          2-word header + N*N RGB565 pixel words, one per image
+  <glyph>.mem          2-word header (width, height) + W*H RGB565 pixel words,
+                       one per image
   atlas.mem            all glyph records concatenated (offsets in manifest.json)
   manifest.json        sizes, word offsets, format metadata
   preview/<glyph>.png  preview of the quantized RGB565 glyphs
@@ -77,7 +78,7 @@ def emit(out_dir, stem, words, formats, endian, is_header=False):
             for idx, w in enumerate(words):
                 bstr = f"{w:016b}"
                 if is_header and idx < 2:
-                    # Header words: split into two 8-bit fields
+                    # Header words (width, height): split into two 8-bit fields
                     lines.append(f"{bstr[:8]}_{bstr[8:]}\n")
                 else:
                     # Pixel words: RRRR_GGGGGG_BBBBB (5_6_5)
@@ -145,8 +146,10 @@ def main():
         if arr.shape[0] != arr.shape[1]:
             sys.exit(f"glyph '{f}' must be square; got {arr.shape[1]}x{arr.shape[0]}")
 
-        side = int(arr.shape[0])
-        opaque = np.ones((side, side), dtype=bool) if args.ignore_alpha else (arr[..., 3] >= args.alpha_threshold)
+        height = int(arr.shape[0])
+        width = int(arr.shape[1])
+        side = width  # glyphs are square, so width == height
+        opaque = np.ones((height, width), dtype=bool) if args.ignore_alpha else (arr[..., 3] >= args.alpha_threshold)
 
         codes, exp8 = snap_rgb565(arr[..., :3])
         px_words = pack_rgb565_words(codes)
@@ -165,26 +168,26 @@ def main():
 
         final_words = np.where(opaque, px_words, np.uint16(trans_key))
 
-        # 2-word header: [glyph_number, square_side_length], followed by side*side RGB565 words
-        header = np.array([glyph_number, side], dtype=np.uint16)
+        # 2-word header: [width, height], followed by width*height RGB565 words
+        header = np.array([width, height], dtype=np.uint16)
         words = np.concatenate((header, final_words.ravel())).astype(np.uint16)
 
         emit(out_dir, f.stem, words, formats, args.endian, is_header=True)
 
         manifest_glyphs.append({
             "name": f.stem,
-            "glyph_number": glyph_number,
-            "width": side,
-            "height": side,
+            "glyph_number": glyph_number,  # manifest-only index; no longer stored in the header
+            "width": width,
+            "height": height,
             "word_offset": int(sum(len(a) for a in atlas)),
             "header_words": 2,
-            "pixel_word_count": int(side * side),
+            "pixel_word_count": int(width * height),
             "word_count": int(len(words)),
         })
         atlas.append(words)
 
         if not args.no_preview:
-            rgba = np.zeros((side, side, 4), dtype=np.uint8)
+            rgba = np.zeros((height, width, 4), dtype=np.uint8)
             rgba[..., :3] = unpack_rgb565_words(final_words)
             rgba[..., 3] = np.where(final_words == trans_key, 0, 255)
             Image.fromarray(rgba, "RGBA").save(out_dir / "preview" / f"{f.stem}.png")
@@ -199,7 +202,7 @@ def main():
         "bits_per_pixel": 16,
         "words_per_pixel": 1,
         "transparent_key": f"0x{trans_key:04X}",
-        "glyph_header": ["glyph_number", "square_size"],
+        "glyph_header": ["width", "height"],
         "glyph_header_words": 2,
         "bin_endian": args.endian,
         "rms_color_error": round(rms, 3),

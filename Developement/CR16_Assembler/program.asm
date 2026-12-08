@@ -1,268 +1,285 @@
-// ======================================================================
-// fib_test.asm - self-checking Fibonacci test for the EECS 427 CPU
-//
-// Build:  python compiler.py fib_test.asm
-//
-// WHEN THE PROGRAM HALTS (WAIT), LOOK AT THESE REGISTERS:
-//   R3  = 0x600D  -> every check passed       (0x0BAD = something failed)
-//   R7  = 0x0000  -> error accumulator, 0 means no mismatches
-//   R12 = 0xB520  -> 46368 = F(24), the largest Fibonacci number that
-//                    fits in 16 bits (found with the carry flag)
-//   R2  = 0x0018  -> 24, the index of that number
-//
-// A CPU that never ran has R3 = 0, so it can't fake a pass.
-//
-// RESULT LOG (data memory, 0xFC00 ...): one word per test, so you can
-// see exactly which test went wrong. Expected contents:
-//   0xFC00 = 0x0000   F(0)
-//   0xFC01 = 0x0001   F(1)
-//   0xFC02 = 0x0001   F(2)
-//   0xFC03 = 0x0037   F(10)  = 55
-//   0xFC04 = 0x00E9   F(13)  = 233   (largest that fits in 8 bits)
-//   0xFC05 = 0x0179   F(14)  = 377   (first one needing 9 bits)
-//   0xFC06 = 0xB520   F(24)  = 46368 (largest that fits in 16 bits)
-//   0xFC07 = 0x2511   F(25)  = 75025 wrapped to 16 bits = 9489
-//   0xFC08 = 0x0059   F(10)+F(9) = 89 = F(11)  (nested calls)
-//   0xFC09 = 0xB520   FibMax value
-//   0xFC0A = 0x0018   FibMax index
-//
-// ASSUMPTION ABOUT BCOND: target = address of the BCOND + disp.
-// If your hardware uses (address of BCOND + 1) + disp, subtract 1 from
-// every BCOND displacement in this file (there are 5).
-// Displacements are counted in EXPANDED instructions. Every loop below
-// has no CALL or RET inside it, so source distance = real distance.
-//
-// Register use
-//   R1        argument / result
-//   R2,R3,R4  scratch inside the Fib functions (they preserve them)
-//   R5        expected value for the current test
-//   R6        result-log pointer
-//   R7        error accumulator (OR of every difference)
-//   R11       stack pointer at start (checked for balance at the end)
-//   R13,R14,R15  CALL scratch, link register, stack pointer
-// ======================================================================
+// Program.asm
+// This program is a simple game where the player controls a ship that can move around the screen and shoot bullets at asteroids. 
+// The game uses a simple memory layout to store the state of the ship, bullets, and asteroids.
 
+// Glyph Object Memory Layout:
+// Address 500: Glyph ID (2 bytes) {0 = empty, 1 = ship, 2 = bullet, 3 = asteroidLarge, 4 = asteroidMedium, 5 = asteroidSmall, 6 = EOF}
+// Address 501: Xpos (2 bytes)
+// Address 502: Ypos (2 bytes)
+// Address 503: Glyph Address (2 bytes)
 
-// ----------------------------------------------------------------------
-// Fib: R1 = Fib(R1), iterative.
-//   a = F(0) = 0, b = F(1) = 1. Each pass: (a, b) = (b, a+b), n--.
-//   After n passes a = F(n). Arithmetic wraps mod 2^16 above F(24).
-// Edge cases: n = 0 skips the loop (returns 0), n = 1 runs once.
-// Preserves R2, R3, R4 (the compiler pushes/pops them).
-// ----------------------------------------------------------------------
-Fib [R2, R3, R4]:
-MOVI 0, R2              // a = 0
-MOVI 1, R3              // b = 1
-CMPI 0, R1              // loop top: n == 0 ?
-BCOND EQ, 6             // yes -> jump to "MOV R2, R1" below (+6)
-MOV R3, R4              // t = b
-ADD R2, R3              // b = a + b
-MOV R4, R2              // a = t
-SUBI 1, R1              // n--
-BCOND UC, -6            // back to the CMPI (-6)
-MOV R2, R1              // result = a
-RET
-
-
-// ----------------------------------------------------------------------
-// FibMax: finds the largest Fibonacci number that fits in 16 bits,
-// using the CARRY flag from ADD.
-//   Returns R1 = that number (expect 46368 = 0xB520), R2 = its index (24).
-//   Invariant: R1 = b = F(R2), R3 = a = F(R2 - 1).
-//   Each pass computes t = F(R2 + 1). If the ADD carries, t overflowed,
-//   so b is the answer. The BCOND must directly follow the ADD because
-//   the next flag-setting instruction would overwrite C.
-// Preserves R3, R4.
-// ----------------------------------------------------------------------
-FibMax [R3, R4]:
-MOVI 0, R3              // a = F(0) = 0
-MOVI 1, R1              // b = F(1) = 1
-MOVI 1, R2              // index of b
-MOV R1, R4              // loop top: t = b
-ADD R3, R4              // t = b + a, sets C on overflow
-BCOND CS, 5             // carry -> done, jump to RET (+5)
-MOV R1, R3              // a = b
-MOV R4, R1              // b = t
-ADDI 1, R2              // index++
-BCOND UC, -6            // back to "MOV R1, R4" (-6)
-RET
-
-
-// ----------------------------------------------------------------------
-// FibViaSum: R1 = Fib(R1) + Fib(R1 - 1) = Fib(R1 + 1), for R1 >= 1.
-//   Exercises NESTED calls: FibViaSum's return address is on the stack
-//   while Fib runs twice. It also relies on Fib preserving R2 and R3.
-// Preserves R2, R3.
-// ----------------------------------------------------------------------
-FibViaSum [R2, R3]:
-MOV R1, R2              // R2 = n (must survive the CALL)
-CALL Fib                // R1 = F(n)
-MOV R1, R3              // R3 = F(n) (must survive the next CALL)
-MOV R2, R1
-SUBI 1, R1              // R1 = n - 1
-CALL Fib                // R1 = F(n-1)
-ADD R3, R1              // R1 = F(n) + F(n-1)
-RET
-
-
-// ----------------------------------------------------------------------
-// main: runs the tests, then halts.
-// Each test: load n, call, log result, compare with expected.
-//   SUB R5, R1 leaves R1 = result - expected (0 if correct), and
-//   OR R1, R7 accumulates it, so R7 stays 0 only if every test matched.
-// The compiler's main prologue already set R15 = STACK_TOP.
-// ----------------------------------------------------------------------
 main:
-MOV R15, R11            // remember starting stack pointer
-MOVI 0, R7              // error accumulator = 0
-MOVI 0xFC, R6
-LSHI 8, R6              // R6 = 0xFC00 (log pointer; 0xFC also tests zero-extended MOVI)
+	FRAME					// Hold execution until the next frame is being drawn.
+	PERF					// Store the peripheral state in R12
+	CALL update_game_objects
+							
+	MOVI 0, R7 
+	Jcond UC, R7			// Loop back to the beginning of the main function to continuously update the game state.
+    RET
+	WAIT
 
-// Sentinels: Fib/FibMax/FibViaSum must preserve R3 and R4.
-MOVI 0x5A, R3
-LSHI 8, R3
-ORI 0xA5, R3            // R3 = 0x5AA5
-MOVI 0xA5, R4
-LSHI 8, R4
-ORI 0x5A, R4            // R4 = 0xA55A
+// ====================================================================
+// Updates the ship's position and state based on the peripheral input.
+//
+// Parameters:
+//   R12: Peripheral state (input from the user)
+// Preservations:
+//	 R12
+// ====================================================================
+update_ship:
+	MOVI 500, R0				// Load the address of the ship state into R0
+	CALL retrieve_object_position	// Load the ship's current state from memory, loading the Xpos into R1 and Ypos into R2.
 
+								// Mask the peripheral state to get the button states
+	MOV R12, R3					// Store the peripheral state in R3
+	MOV R12, R4					// Store the peripheral state in R4
+	MOV R12, R5					// Store the peripheral state in R5
+	MOV R12, R6					// Store the peripheral state in R6
+	MOV R12, R7					// Store the peripheral state in R7
+	ANDI 1, R3					// Button
+	ANDI 2, R4					// Right
+	ANDI 4, R5					// Left
+	ANDI 8, R6					// Down
+	ANDI 16, R7					// Up
 
-// ---- Test 1: F(0) = 0 (zero iterations) ----
-MOVI 0, R1
-CALL Fib
-STOR R1, R6
-ADDI 1, R6
-MOVI 0, R5
-SUB R5, R1
-OR R1, R7
+	// Check if the buttons are pressed and update the glyph state accordingly.
+	CMPI 1, R3 
+	Bcond NE, 5
+	CALL ButtonPressed
 
-// ---- Test 2: F(1) = 1 (one iteration) ----
-MOVI 1, R1
-CALL Fib
-STOR R1, R6
-ADDI 1, R6
-MOVI 1, R5
-SUB R5, R1
-OR R1, R7
+	CMPI 2, R4
+	Bcond NE, 5
+	CALL RightPressed
 
-// ---- Test 3: F(2) = 1 (value doesn't grow yet) ----
-MOVI 2, R1
-CALL Fib
-STOR R1, R6
-ADDI 1, R6
-MOVI 1, R5
-SUB R5, R1
-OR R1, R7
+	CMPI 4, R5
+	Bcond NE, 5
+	CALL LeftPressed
 
-// ---- Test 4: F(10) = 55 ----
-MOVI 10, R1
-CALL Fib
-STOR R1, R6
-ADDI 1, R6
-MOVI 55, R5
-SUB R5, R1
-OR R1, R7
+	CMPI 8, R6
+	Bcond NE, 5
+	CALL DownPressed
 
-// ---- Test 5: F(13) = 233 = 0xE9 (needs MOVI to zero-extend) ----
-MOVI 13, R1
-CALL Fib
-STOR R1, R6
-ADDI 1, R6
-MOVI 0xE9, R5
-SUB R5, R1
-OR R1, R7
+	CMPI 16, R7
+	Bcond NE, 5
+	CALL UpPressed
 
-// ---- Test 6: F(14) = 377 = 0x0179 (first value above 8 bits) ----
-MOVI 14, R1
-CALL Fib
-STOR R1, R6
-ADDI 1, R6
-MOVI 0x01, R5
-LSHI 8, R5
-ORI 0x79, R5            // R5 = 0x0179
-SUB R5, R1
-OR R1, R7
+	// Store the updated ship state back to memory
+	CALL update_object_position
+	RET
 
-// ---- Test 7: F(24) = 46368 = 0xB520 (top bit set, still no carry) ----
-MOVI 24, R1
-CALL Fib
-STOR R1, R6
-ADDI 1, R6
-MOVI 0xB5, R5
-LSHI 8, R5
-ORI 0x20, R5            // R5 = 0xB520
-SUB R5, R1
-OR R1, R7
+// ====================================================================
+// Load the objects's state from memory into registers R1 (Xpos) and R2 (Ypos).
+//
+// Parameters:
+//		R0: Pointer to the object.
+// Returns:
+//		R1: Xpos of the ship
+//		R2: Ypos of the ship
+// Preservations:
+//	 -
+// ====================================================================
+retrieve_object_position:
+	LOAD R1, R0				// Load the Xpos from memory into R1
+	ADDI 1, R0				// Move to the next memory location
+	LOAD R2, R0				// Load the Ypos from memory into R2
+	SUBI 1, R0				// Point to the Glyph ID of the object
+	RET
 
-// ---- Test 8: F(25) wraps: 75025 mod 65536 = 9489 = 0x2511 ----
-MOVI 25, R1
-CALL Fib
-STOR R1, R6
-ADDI 1, R6
-MOVI 0x25, R5
-LSHI 8, R5
-ORI 0x11, R5            // R5 = 0x2511
-SUB R5, R1
-OR R1, R7
-
-// ---- Test 9: nested calls, F(10) + F(9) = 55 + 34 = 89 = F(11) ----
-MOVI 10, R1
-CALL FibViaSum
-STOR R1, R6
-ADDI 1, R6
-MOVI 89, R5
-SUB R5, R1
-OR R1, R7
-
-// ---- Test 10: carry-flag search, expect 46368 and index 24 ----
-CALL FibMax
-MOV R1, R12             // headline result stays in R12
-STOR R1, R6
-ADDI 1, R6
-STOR R2, R6
-ADDI 1, R6
-MOVI 0xB5, R5
-LSHI 8, R5
-ORI 0x20, R5            // R5 = 0xB520
-SUB R5, R1
-OR R1, R7               // value check
-MOV R2, R1              // copy so R2 (the index) is kept
-MOVI 24, R5
-SUB R5, R1
-OR R1, R7               // index check
+// ====================================================================
+// Store the new Xpos and Ypos values in memory.
+//
+// This updates the object's position stored at R0.
+//
+// Parameters:
+//		R0: Current Object Address
+//		R1: Xpos
+//		R2: Ypos
+// Preservations:
+//	 -
+// ====================================================================
+update_object_position:
+	// Update the Xpos and Ypos
+	ADDI 2, R0				// Point to Ypos of the object
+	STOR R2, R0				// Store the updated Ypos back to memory
+	SUBI 1, R0				// Move back to the Xpos memory location
+	STOR R1, R0				// Store the updated Xpos back to memory
+	RET
 
 
-// ---- Final checks ----
-// R3 and R4 must still hold the sentinels (FibMax, FibViaSum, Fib preserved them)
-MOVI 0x5A, R5
-LSHI 8, R5
-ORI 0xA5, R5            // R5 = 0x5AA5
-XOR R5, R3              // R3 = 0 if intact
-OR R3, R7
-MOVI 0xA5, R5
-LSHI 8, R5
-ORI 0x5A, R5            // R5 = 0xA55A
-XOR R5, R4              // R4 = 0 if intact
-OR R4, R7
+ButtonPressed [R1, R2, R3, R4, R5, R6, R7]:
+	CALL spawn_bullet
+	RET
 
-// Stack pointer must be back where it started (pushes == pops)
-SUB R15, R11            // R11 = start SP - current SP, 0 if balanced
-OR R11, R7
+// Update X, Y coordinates of the ship.
+RightPressed [R3, R4, R5, R6, R7]:
+	ADDI 1, R1				// Increment Xpos by 1
+	RET
 
-// Exactly 11 results must have been logged (0xFC00 + 11 = 0xFC0B)
-MOVI 0xFC, R5
-LSHI 8, R5
-ORI 11, R5
-SUB R5, R6              // R6 = 0 if all 11 tests ran
-OR R6, R7
+LeftPressed [R3, R4, R5, R6, R7]:
+	SUBI 1, R1				// Decrement Xpos by 1
+	RET
 
-// Verdict: R3 = 0x0BAD, overwritten with 0x600D only if R7 == 0
-MOVI 0x0B, R3
-LSHI 8, R3
-ORI 0xAD, R3            // R3 = 0x0BAD
-CMPI 0, R7
-BCOND NE, 4             // errors -> skip the 3 loads below, land on RET (+4)
-MOVI 0x60, R3
-LSHI 8, R3
-ORI 0x0D, R3            // R3 = 0x600D
-RET                     // in main this becomes WAIT (halt)
+DownPressed [R3, R4, R5, R6, R7]:
+	ADDI 1, R2				// Increment Ypos by 1
+	RET
+
+UpPressed [R3, R4, R5, R6, R7]:
+	SUBI 1, R2				// Decrement Ypos by 1
+	RET
+
+// ====================================================================
+// Spawns a new bullet object 36 pixels above the ships current coordinates.
+//
+// This function finds a free glyph slot, and occupies it with a new bullet.
+//
+// Parameters:
+//	 -
+// Returns:
+//	 -
+// Preservations:
+//	 R0, R1, R2
+// ====================================================================
+spawn_bullet [R0, R1, R2]:
+	CALL find_free_glyph_slot // Find a free slot to store the bullet.
+	MOVI 2, R10				  // Set the object type to bullet (2)
+	CALL set_glyph_id
+
+	ADDI 36, R2				  // Update the bullet Ypos to be above the ship's Ypos by 36 pixels
+	CALL update_object_position
+
+	MOVI 3500, R10			  // Store the bullet glyph into the object state
+	CALL set_glyph_address
+	RET
+
+// ====================================================================
+// Finds a free glyph slot.
+//
+// Searches the object memory layout for a glyph ID = 0, which indicates an empty glyph.
+//
+// Parameters:
+//	 -
+// Returns:
+//		R0: Base address of the empty glyph
+// Preservations:
+//	 -
+// ====================================================================
+find_free_glyph_slot:
+    MOVI 500, R0			 // Point to the base of the object memory layout
+	LOAD R5, R0				 // Load the current Glyph ID
+
+    CMPI 0, R5				 // If Glyph ID == 0, we found an available slot.
+    Bcond EQ, 3
+    ADDI 4, R0				 // Otherwise, advance to the next object.
+    Bcond UC, -4			 // Repeat the search
+	RET
+
+// ====================================================================
+// Sets a glyphs ID
+//
+// Parameters:
+//	 	R0: Base address of the glyph object.
+//		R10: Value to set the glyph ID to.
+// Returns:
+//		-
+// Preservations:
+//		-
+// ====================================================================
+set_glyph_id:
+	STOR R10, R0
+	RET
+
+// ====================================================================
+// Sets a glyphs address
+//
+// Parameters:
+//	 	R0: Base address of the glyph object.
+//		R10: Glyph address
+// Returns:
+//		-
+// Preservations:
+//		-
+// ====================================================================
+set_glyph_address:
+	ADDI 3, R0
+	STOR R10, R0
+	SUBI 3, R0
+	RET
+
+// ====================================================================
+// Gets a glyphs ID
+//
+// Parameters:
+//	 	R0: Base address of the glyph object.
+// Returns:
+//		R9: The glyph ID
+// Preservations:
+//		-
+// ====================================================================
+get_glyph_id:
+	LOAD R9, R0
+	RET
+
+// ====================================================================
+// Updates all objects in the game.
+//
+// Parameters:
+//	 	-
+// Returns:
+//		-
+// Preservations:
+//		-
+// ====================================================================
+update_game_objects [R0]:
+	CALL update_ship		// Updates the game objects.
+
+	ADDI 4, R0				// Increment the pointer to the next object.
+	CALL get_glyph_id
+
+	CMPI 0, R9
+	Bcond EQ, 13			// If at the end of the glyph memory layout, terminate updates.
+
+	CMPI 2, R9
+	Bcond EQ, 5				
+	CALL update_bullets		// If the current object is a bullet, update the bullet.
+
+	CMPI 3, R9
+	Bcond EQ, 5
+	CALL update_asteroids	// If the current object is a asteroid, update the asteroid.
+
+	Bcond UC, -19
+
+	RET
+
+
+
+// ====================================================================
+// Updates the bullets.
+//
+// Parameters:
+//	 	R0: Base address of the bullet to update.
+// Returns:
+//		-
+// Preservations:
+//		-
+// ====================================================================
+update_bullets:
+	CALL retrieve_object_position
+	SUBI 4, R2
+	CALL update_object_position
+	RET
+	
+// ====================================================================
+// Updates the asteroids.
+//
+// This function currently doesn't do anything.
+//
+// Parameters:
+//	 	-
+// Returns:
+//		-
+// Preservations:
+//		-
+// ====================================================================
+update_asteroids:
+	NOP
+	RET
