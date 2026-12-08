@@ -2,7 +2,7 @@
 module cpu #(
     parameter ADDR_WIDTH = 16,
     parameter DATA_WIDTH = 16,
-    parameter MEM_FILE   = "../../TestPrograms/Test_Glyph_moving.mem"
+    parameter MEM_FILE = "C:/Users/wesbl/Documents/3710Lab/Developement/TestPrograms/Test_Game_Moving_v2.mem"
 )(
 	 // CPU Inputs
 	 input wire CLOCK_50,
@@ -100,21 +100,21 @@ module cpu #(
 	 
 	 wire FramePulse;
 
-	 wire [15:0] glyph_address;
-	 wire [23:0] rgb;
+	wire [15:0] glyph_address;
+   wire [23:0] rgb;
 	 
 	 // ============================================================
 	 // Atari Controller Module
 	 // ============================================================
 	 
-	 atari_controller controller (
-        .Up(GPIO_0[34]), 
-		  .Down(GPIO_0[32]), 
-		  .Left(GPIO_0[30]),
-        .Right(GPIO_0[28]), 
-		  .Button(GPIO_0[26]),
-        .AtariControllerState(AtariControllerState)
-    );
+atari_controller controller (
+    .Up(GPIO_0[34]),
+    .Down(GPIO_0[32]),
+    .Left(KEY[3]),
+    .Right(KEY[2]),
+    .Button(KEY[1]),
+    .AtariControllerState(AtariControllerState)
+);
 
     // ============================================================
     // BRAM: Instruction and Data Memory
@@ -246,11 +246,11 @@ module cpu #(
     .vcount(vcount)
 	 );
 
-	 glyph_renderer 
+	 glyph_renderer_v2 
 	 #(
-	 .BULLET_COUNT(0),
-	 .ASTEROID_COUNT(1),
-	 .OBJECT_BASE_ADDRESS(16'd200)
+	 .BULLET_COUNT(10),
+	 .ASTEROID_COUNT(8),
+	 .OBJECT_BASE_ADDRESS(16'd500)
 	 )
 	 glypher 
 	 (
@@ -305,5 +305,43 @@ module cpu #(
 		assign VGA_R = rgb[23:16];
 		assign VGA_G = rgb[15:8];
 		assign VGA_B = rgb[7:0];
+		
+		// Debugging bullet firing
+reg bullet_enabled_debug;
+
+reg [2:0] firing_debug;
+
+always @(posedge clk) begin
+    if (reset)
+        firing_debug <= 3'b000;
+    else begin
+        // CPU samples the pressed fire button using PERF
+        if (RegisterEnables[12] &&
+            ALUMultiplexorControl == 2'd3 &&
+            AtariControllerState[0])
+            firing_debug[0] <= 1'b1;
+
+        // CPU reaches the bullet spawn check
+        if (PCOut == 16'd28)
+            firing_debug[1] <= 1'b1;
+
+        // CPU reaches the bullet spawn instructions
+        if (PCOut == 16'd31)
+            firing_debug[2] <= 1'b1;
+    end
+end
+
+assign LEDR[4:2] = firing_debug;
+
+
+always @(posedge clk) begin
+    if (reset)
+        bullet_enabled_debug <= 1'b0;
+    else if (BramWriteEnable && BramAddress == 16'd211)
+        bullet_enabled_debug <= (Ra != 16'd0);
+end
+
+assign LEDR[0] = AtariControllerState[0];
+assign LEDR[1] = bullet_enabled_debug;
 
 endmodule
