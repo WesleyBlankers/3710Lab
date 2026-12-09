@@ -108,8 +108,8 @@ module cpu #(
 	 // ============================================================
 	 
 	 atari_controller controller (
-        .Up(GPIO_0[34]), 
-		  .Down(GPIO_0[32]), 
+		  .Up(GPIO_0[34]),
+        .Down(GPIO_0[32]),
 		  .Left(GPIO_0[30]),
         .Right(GPIO_0[28]), 
 		  .Button(GPIO_0[26]),
