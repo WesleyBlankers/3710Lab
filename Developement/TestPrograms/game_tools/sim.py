@@ -41,7 +41,7 @@ class Halt(Exception):
 
 
 class CPU:
-    def __init__(self, mem, code_words, movi_signed=True):
+    def __init__(self, mem, code_words, movi_signed=True, sub_reversed=False):
         self.mem = list(mem)
         self.r = [0] * 16
         self.pc = 0
@@ -50,6 +50,7 @@ class CPU:
         self.prev_load = None         # register loaded by the previous instruction
         self.code_words = code_words
         self.movi_signed = movi_signed
+        self.sub_reversed = sub_reversed   # True: SUB Rsrc,Rdest computes Rsrc - Rdest (non-standard)
         self.periph = 0
         self.steps = 0
         self.frame_steps = 0
@@ -112,7 +113,7 @@ class CPU:
                 if ext == 0b0101:
                     r[rd] = (a + b) & MASK
                 elif ext == 0b1001:
-                    r[rd] = (a - b) & MASK
+                    r[rd] = ((b - a) if self.sub_reversed else (a - b)) & MASK
                 elif ext == 0b0001:
                     r[rd] = a & b
                 elif ext == 0b0010:

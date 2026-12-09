@@ -47,6 +47,9 @@
 // Register conventions:
 //   R0 - R11  general purpose, R12 peripheral state (PERF), R13 CALL scratch,
 //   R14 link register, R15 stack pointer.
+//   No register-to-register SUB is used anywhere: its operand order is easy to get wrong
+//   in hardware, so comparisons add a two's complement constant (ADD is order independent)
+//   and test the sign bit with LSHI -15.
 //   Every function restores all registers it modifies, EXCEPT the registers listed under
 //   "Returns". Branch conditions are only ever EQ, NE and UC, and are always placed
 //   directly after a CMP/CMPI.
@@ -227,11 +230,11 @@ update_ship [R0, R1, R2, R3, R4, R5, R6, R7, R10]:
 	Bcond NE, .x_low_ok
 	MOVI 25, R1
 .x_low_ok:
-	MOVI 614, R3
-	SUB R1, R3					// R3 = 614 - X
-	LSHI -15, R3				// R3 = 1 when X > 614
+	MOVI 64921, R3				// R3 = 65536 - 615, i.e. -615 in two's complement
+	ADD R1, R3					// R3 = X - 615
+	LSHI -15, R3				// R3 = 1 when X <= 614, 0 when X > 614
 	CMPI 1, R3
-	Bcond NE, .x_high_ok
+	Bcond EQ, .x_high_ok
 	MOVI 614, R1
 .x_high_ok:
 	MOV R2, R3
@@ -241,11 +244,11 @@ update_ship [R0, R1, R2, R3, R4, R5, R6, R7, R10]:
 	Bcond NE, .y_low_ok
 	MOVI 25, R2
 .y_low_ok:
-	MOVI 454, R3
-	SUB R2, R3					// R3 = 454 - Y
-	LSHI -15, R3
+	MOVI 65081, R3				// R3 = 65536 - 455, i.e. -455 in two's complement
+	ADD R2, R3					// R3 = Y - 455
+	LSHI -15, R3				// R3 = 1 when Y <= 454, 0 when Y > 454
 	CMPI 1, R3
-	Bcond NE, .y_high_ok
+	Bcond EQ, .y_high_ok
 	MOVI 454, R2
 .y_high_ok:
 	// Store the updated ship state back to memory
@@ -623,20 +626,20 @@ update_asteroids [R1, R2, R3, R4, R5]:
 	ADD R3, R1
 	ADD R4, R2
 	CALL update_object_position
-	MOVI 540, R5
-	SUB R2, R5				// R5 = 540 - Y
-	LSHI -15, R5
-	CMPI 1, R5
+	MOVI 64995, R5			// R5 = -541 in two's complement
+	ADD R2, R5				// R5 = Y - 541
+	LSHI -15, R5			// 0 when Y > 540
+	CMPI 0, R5
 	Bcond EQ, .free			// Below the bottom of the screen
 	MOV R1, R5
 	ADDI 100, R5			// R5 = X + 100
 	LSHI -15, R5
 	CMPI 1, R5
 	Bcond EQ, .free			// Left of the screen
-	MOVI 740, R5
-	SUB R1, R5				// R5 = 740 - X
-	LSHI -15, R5
-	CMPI 1, R5
+	MOVI 64795, R5			// R5 = -741 in two's complement
+	ADD R1, R5				// R5 = X - 741
+	LSHI -15, R5			// 0 when X > 740
+	CMPI 0, R5
 	Bcond EQ, .free			// Right of the screen
 	Bcond UC, .done
 .free:
@@ -826,6 +829,8 @@ ship_vs_asteroids [R0, R1, R2, R9]:
 // Each rectangle is the object's glyph (width x height) centred on its position.
 // The overlap threshold on each axis is (widthA + widthB) / 2 - shrink - 1, so a
 // larger shrink makes the hit box more forgiving. Only sign bits are tested.
+// Overlap on an axis means |d| <= threshold, tested as the sign bit of (|d| + ~threshold),
+// because ~t = -t - 1. Only ADD / XOR / AND are used, never a register SUB.
 //
 // Parameters:
 //	 R0: Object A
@@ -834,9 +839,10 @@ ship_vs_asteroids [R0, R1, R2, R9]:
 // Returns:
 //	 R2: 1 when overlapping, otherwise 0
 // Preservations:
-//	 R0, R1, R3, R4, R5, R6, R7, R8
+//	 R0, R1, R3, R4, R5, R6, R7, R8, R9
 // ====================================================================
-objects_overlap [R3, R4, R5, R6, R7, R8]:
+objects_overlap [R3, R4, R5, R6, R7, R8, R9]:
+	MOVI 65535, R9			// R9 = 0xFFFF (bitwise NOT mask)
 	MOV R2, R8				// R8 = shrink
 	ADDI 1, R0
 	LOAD R3, R0				// R3 = xA
@@ -852,22 +858,24 @@ objects_overlap [R3, R4, R5, R6, R7, R8]:
 	ADDI 1, R1
 	LOAD R2, R1				// R2 = glyph B
 	SUBI 3, R1
-	SUB R6, R3				// R3 = dx
-	SUB R7, R4				// R4 = dy
-	// |dx| = (dx xor -s) + s, where s = 1 for negative dx
+	SUB R6, R3				// R3 = +/- dx (the sign does not matter, it is removed below)
+	SUB R7, R4				// R4 = +/- dy
+	// |dx|: negate (NOT + 1) when the sign bit is set
 	MOV R3, R6
 	LSHI -15, R6
-	MOVI 0, R7
-	SUB R6, R7
-	XOR R7, R3
-	ADD R6, R3
+	CMPI 0, R6
+	Bcond EQ, .dx_done
+	XOR R9, R3
+	ADDI 1, R3
+.dx_done:
 	// |dy|
 	MOV R4, R6
 	LSHI -15, R6
-	MOVI 0, R7
-	SUB R6, R7
-	XOR R7, R4
-	ADD R6, R4
+	CMPI 0, R6
+	Bcond EQ, .dy_done
+	XOR R9, R4
+	ADDI 1, R4
+.dy_done:
 	// Glyph sizes from the glyph headers
 	LOAD R6, R5				// R6 = widthA
 	ADDI 1, R5
@@ -879,19 +887,16 @@ objects_overlap [R3, R4, R5, R6, R7, R8]:
 	LSHI -1, R6				// R6 = (widthA + widthB) / 2
 	ADD R2, R7
 	LSHI -1, R7				// R7 = (heightA + heightB) / 2
-	SUB R8, R6
-	SUBI 1, R6				// X threshold
-	SUB R8, R7
-	SUBI 1, R7				// Y threshold
-	SUB R3, R6				// R6 = threshold - |dx| (negative: no overlap)
-	SUB R4, R7				// R7 = threshold - |dy|
-	OR R7, R6				// Sign bit set when either axis does not overlap
+	XOR R9, R8				// R8 = ~shrink = -shrink - 1
+	ADD R8, R6				// R6 = half - shrink - 1 = X threshold
+	ADD R8, R7				// R7 = Y threshold
+	XOR R9, R6				// R6 = ~threshold = -threshold - 1
+	XOR R9, R7
+	ADD R3, R6				// R6 = |dx| - threshold - 1 (negative when |dx| <= threshold)
+	ADD R4, R7				// R7 = |dy| - threshold - 1
+	AND R7, R6				// Sign bit stays set only when both axes overlap
 	LSHI -15, R6
-	MOVI 1, R2
-	CMPI 0, R6
-	Bcond EQ, .done
-	MOVI 0, R2
-.done:
+	MOV R6, R2				// R2 = 1 when overlapping, otherwise 0
 	RET
 
 // ====================================================================
@@ -930,7 +935,10 @@ break_asteroid [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10]:
 .spawn:
 	MOV R7, R3
 	ADDI 1, R3				// R3 = class of the pieces
-	SUB R6, R1				// Left piece at X - offset
+	MOVI 65535, R10
+	XOR R6, R10
+	ADDI 1, R10				// R10 = -offset
+	ADD R10, R1				// Left piece at X - offset
 	MOVI 0, R4
 	SUBI 1, R4				// DX = -1 (drifting left)
 	CALL spawn_asteroid

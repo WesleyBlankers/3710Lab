@@ -9,10 +9,15 @@ BTN, RIGHT, LEFT, DOWN, UP = 1, 2, 4, 8, 16
 SIZES = {1: 51, 2: 11, 3: 81, 4: 51, 5: 31, 7: 21, 8: 81, 9: None}
 
 
+SUB_REV = False      # set by the runner: simulate a CPU whose SUB computes Rsrc - Rdest
+
+
 class Game:
-    def __init__(self, movi_signed=True):
-        mem = sim.load_mem("game.mem")
-        self.cpu = sim.CPU(mem, CODE_WORDS, movi_signed)
+    def __init__(self, movi_signed=True, sub_reversed=None, memfile="game.mem"):
+        if sub_reversed is None:
+            sub_reversed = SUB_REV
+        mem = sim.load_mem(memfile)
+        self.cpu = sim.CPU(mem, CODE_WORDS, movi_signed, sub_reversed)
         self.cpu.r[15] = 0
         # run until the first FRAME so that reset_game has executed
         self.cpu.run_frame(0)
@@ -79,7 +84,7 @@ def ok(name):
 
 
 def run_all(movi_signed):
-    print(f"--- MOVI {'sign' if movi_signed else 'zero'}-extended ---")
+    print(f"    --- MOVI {'sign' if movi_signed else 'zero'}-extended ---")
 
     # ------------------------------------------------------------ boot
     g = Game(movi_signed)
@@ -352,6 +357,10 @@ def run_all(movi_signed):
 
 
 if __name__ == "__main__":
-    m1 = run_all(True)
-    m2 = run_all(False)
-    print("max instructions in a frame:", max(m1, m2))
+    worst = 0
+    for rev in (False, True):
+        SUB_REV = rev
+        for movi_signed in (True, False):
+            print(f"=== SUB {'REVERSED (Rsrc - Rdest)' if rev else 'standard (Rdest - Rsrc)'} ===")
+            worst = max(worst, run_all(movi_signed))
+    print("max instructions in a frame:", worst)
