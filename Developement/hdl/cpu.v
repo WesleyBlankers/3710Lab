@@ -2,7 +2,7 @@
 module cpu #(
     parameter ADDR_WIDTH = 16,
     parameter DATA_WIDTH = 16,
-    parameter MEM_FILE   = "../../TestPrograms/game.mem"
+    parameter MEM_FILE   = "../../Assembler/game.mem"
 )(
 	 // CPU Inputs
 	 input wire CLOCK_50,

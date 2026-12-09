@@ -55,9 +55,9 @@ def unpack_rgb565_words(words):
 
 
 def c_array(name, words):
-    ident = re.sub(r"\W", "_", name)
+    ident = re.sub(r"\W", " ", name)
     if ident and ident[0].isdigit():
-        ident = "_" + ident
+        ident = " " + ident
     lines = [f"static const uint16_t {ident}[{len(words)}] = {{"]
     for i in range(0, len(words), 8):
         lines.append("    " + ", ".join(f"0x{int(w):04X}" for w in words[i:i + 8]) + ",")
@@ -148,7 +148,7 @@ def main():
 
         height = int(arr.shape[0])
         width = int(arr.shape[1])
-        side = width  # glyphs are square, so width == height
+        side = width
         opaque = np.ones((height, width), dtype=bool) if args.ignore_alpha else (arr[..., 3] >= args.alpha_threshold)
 
         codes, exp8 = snap_rgb565(arr[..., :3])

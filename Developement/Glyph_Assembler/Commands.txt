@@ -1,1 +1,0 @@
-python glyphpack.py "glyphs/*.png" -o out --format memb,c

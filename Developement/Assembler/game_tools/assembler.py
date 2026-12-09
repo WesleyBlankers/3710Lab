@@ -275,7 +275,7 @@ def assemble_line(line_num, line_text):
         raise ValueError(f"Line {line_num}: {error}") from None
 
     bin_str = format(machine_code, "016b")
-    return f"{bin_str[0:4]}_{bin_str[4:8]}_{bin_str[8:12]}_{bin_str[12:16]}"
+    return f"{bin_str[0:4]} {bin_str[4:8]} {bin_str[8:12]} {bin_str[12:16]}"
 
 
 def assemble_program(program, output_filename, source_lines=None):
